@@ -167,9 +167,7 @@
       stroke-linejoin: round;
     }
 
-    .nav-btn:hover, .nav-btn.active {
-      color: var(--primary);
-    }
+    .nav-btn:hover, .nav-btn.active { color: var(--primary); }
 
     .nav-badge {
       position: absolute;
@@ -216,14 +214,8 @@
       transition: transform 0.16s ease, background 0.16s ease;
     }
 
-    .nav-scan-btn:hover {
-      background: var(--primary-strong);
-      transform: translateY(-2px);
-    }
-
-    .nav-scan-btn:active {
-      transform: scale(0.95);
-    }
+    .nav-scan-btn:hover { background: var(--primary-strong); transform: translateY(-2px); }
+    .nav-scan-btn:active { transform: scale(0.95); }
 
     .nav-scan-btn svg {
       width: 26px;
@@ -266,10 +258,7 @@
       box-shadow: var(--shadow-soft);
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .modal {
       position: fixed;
@@ -290,313 +279,55 @@
       overflow: hidden;
     }
 
-    .wave-stage {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .wave-layer {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: calc(var(--wave-progress, 0%) + 14%);
-      min-height: 14%;
-      transition: height 0.28s ease;
-      pointer-events: none;
-    }
-
-    .wave-svg {
-      position: absolute;
-      left: 0;
-      top: -46px;
-      width: 200%;
-      height: 92px;
-      animation: waveScroll var(--wave-speed) linear infinite;
-    }
-
-    .wave-svg path {
-      fill: color-mix(in srgb, var(--primary) 86%, #c83749 14%);
-    }
-
-    .wave-body {
-      position: absolute;
-      inset: 38px 0 0 0;
-      background: linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--primary) 86%, #c83749 14%) 0%,
-        color-mix(in srgb, var(--primary-strong) 92%, #2a0710 8%) 100%
-      );
-    }
-
-    @keyframes waveScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    .floating-books {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .float-book {
-      position: absolute;
-      border-radius: 6px;
-      border: 1.5px solid rgba(255, 255, 255, 0.72);
-      background: linear-gradient(145deg, #ffffff 0%, #f3e8ec 100%);
-      box-shadow: 0 10px 22px rgba(24, 6, 12, 0.26);
-      animation: bookBob var(--wave-speed) ease-in-out infinite;
-    }
-
-    .float-book::after {
-      content: "";
-      position: absolute;
-      left: 5px;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      background: rgba(0, 0, 0, 0.16);
-    }
-
+    .wave-stage { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .wave-layer { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--wave-progress, 0%) + 14%); min-height: 14%; transition: height 0.28s ease; pointer-events: none; }
+    .wave-svg { position: absolute; left: 0; top: -46px; width: 200%; height: 92px; animation: waveScroll var(--wave-speed) linear infinite; }
+    .wave-svg path { fill: color-mix(in srgb, var(--primary) 86%, #c83749 14%); }
+    .wave-body { position: absolute; inset: 38px 0 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 86%, #c83749 14%) 0%, color-mix(in srgb, var(--primary-strong) 92%, #2a0710 8%) 100%); }
+    @keyframes waveScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .floating-books { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+    .float-book { position: absolute; border-radius: 6px; border: 1.5px solid rgba(255, 255, 255, 0.72); background: linear-gradient(145deg, #ffffff 0%, #f3e8ec 100%); box-shadow: 0 10px 22px rgba(24, 6, 12, 0.26); animation: bookBob var(--wave-speed) ease-in-out infinite; }
+    .float-book::after { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 3px; background: rgba(0, 0, 0, 0.16); }
     .fb-1 { width: 32px; height: 46px; left: 12%; bottom: calc(var(--wave-progress, 0%) + 6%); animation-delay: 0s; }
     .fb-2 { width: 42px; height: 58px; left: 28%; bottom: calc(var(--wave-progress, 0%) + 12%); animation-delay: -0.9s; }
     .fb-3 { width: 28px; height: 40px; left: 50%; bottom: calc(var(--wave-progress, 0%) + 4%); animation-delay: -1.6s; }
     .fb-4 { width: 46px; height: 64px; left: 70%; bottom: calc(var(--wave-progress, 0%) + 13%); animation-delay: -2.2s; }
     .fb-5 { width: 34px; height: 48px; left: 86%; bottom: calc(var(--wave-progress, 0%) + 7%); animation-delay: -3.1s; }
+    @keyframes bookBob { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-16px) rotate(7deg); } }
+    .wave-center { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 30px; border-radius: 26px; background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: var(--shadow-soft); text-align: center; }
+    .loader-pct { font-size: 46px; font-weight: 700; color: var(--primary); line-height: 1; }
+    .loader-photo { font-size: 13px; font-weight: 600; color: var(--muted); }
 
-    @keyframes bookBob {
-      0%, 100% { transform: translateY(0) rotate(-6deg); }
-      50% { transform: translateY(-16px) rotate(7deg); }
-    }
+    .modal-top { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.96); border-bottom: 1px solid var(--border); z-index: 5; gap: 8px; }
+    .mode-switch { display: flex; background: color-mix(in srgb, var(--primary) 10%, #ffffff); border-radius: 999px; padding: 3px; }
+    .mode-btn { background: transparent; border: none; color: var(--primary); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .mode-btn.active { background: var(--primary); color: #ffffff; }
+    .close-btn { background: color-mix(in srgb, var(--primary) 10%, #ffffff); color: var(--primary); border: none; border-radius: 999px; padding: 7px 15px; font-size: 14px; font-weight: 700; cursor: pointer; }
 
-    .wave-center {
-      position: relative;
-      z-index: 4;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      padding: 24px 30px;
-      border-radius: 26px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow: var(--shadow-soft);
-      text-align: center;
-    }
-
-    .loader-pct {
-      font-size: 46px;
-      font-weight: 700;
-      color: var(--primary);
-      line-height: 1;
-    }
-
-    .loader-photo {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .modal-top {
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.96);
-      border-bottom: 1px solid var(--border);
-      z-index: 5;
-      gap: 8px;
-    }
-
-    .mode-switch {
-      display: flex;
-      background: color-mix(in srgb, var(--primary) 10%, #ffffff);
-      border-radius: 999px;
-      padding: 3px;
-    }
-
-    .mode-btn {
-      background: transparent;
-      border: none;
-      color: var(--primary);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .mode-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .close-btn {
-      background: color-mix(in srgb, var(--primary) 10%, #ffffff);
-      color: var(--primary);
-      border: none;
-      border-radius: 999px;
-      padding: 7px 15px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .cam-area {
-      flex: 1;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: #14080c;
-    }
-
+    .cam-area { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #14080c; }
     video { width: 100%; height: 100%; object-fit: cover; }
     #barcode-reader { width: 100%; max-width: 420px; }
+    .capture-progress { position: absolute; left: 18px; right: 18px; bottom: 18px; padding: 11px 14px; border-radius: 14px; color: #ffffff; background: rgba(20, 8, 12, 0.72); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.16); z-index: 4; }
+    .capture-progress-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+    .capture-progress-track { height: 6px; background: rgba(255, 255, 255, 0.22); border-radius: 99px; overflow: hidden; }
+    .capture-progress-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #fff0bd); transition: width 0.22s ease; }
+    .modal-bottom { padding: 14px 16px; background: rgba(255, 255, 255, 0.96); display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); }
+    .status { text-align: center; font-size: 14px; font-weight: 600; color: var(--primary); min-height: 18px; }
+    .torch-big { width: 100%; padding: 15px; border: 1.5px solid var(--primary); border-radius: 16px; background: #ffffff; color: var(--primary); font-size: 16px; font-weight: 700; cursor: pointer; }
+    .torch-big.on { background: var(--primary); color: #ffffff; }
 
-    .capture-progress {
-      position: absolute;
-      left: 18px;
-      right: 18px;
-      bottom: 18px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      color: #ffffff;
-      background: rgba(20, 8, 12, 0.72);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      z-index: 4;
-    }
-
-    .capture-progress-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .capture-progress-track {
-      height: 6px;
-      background: rgba(255, 255, 255, 0.22);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .capture-progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, var(--accent), #fff0bd);
-      transition: width 0.22s ease;
-    }
-
-    .modal-bottom {
-      padding: 14px 16px;
-      background: rgba(255, 255, 255, 0.96);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .status {
-      text-align: center;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--primary);
-      min-height: 18px;
-    }
-
-    .torch-big {
-      width: 100%;
-      padding: 15px;
-      border: 1.5px solid var(--primary);
-      border-radius: 16px;
-      background: #ffffff;
-      color: var(--primary);
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .torch-big.on {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .review-list, .search-panel, .settings-panel {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      background: var(--page);
-    }
-
-    .review-card, .search-result {
-      background: var(--surface);
-      color: var(--ink);
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      padding: 14px;
-      box-shadow: var(--shadow-soft);
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .review-card img {
-      width: 64px;
-      height: 84px;
-      object-fit: cover;
-      border-radius: 10px;
-      flex-shrink: 0;
-    }
-
-    .review-body, .search-result-body {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .field, .settings-select, .review-input {
-      width: 100%;
-      min-width: 0;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 14px;
-      color: var(--ink);
-      background: var(--surface);
-      outline: none;
-    }
-
-    .field:focus, .settings-select:focus, .review-input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--focus);
-    }
-
+    .review-list, .search-panel, .settings-panel { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--page); }
+    .review-card, .search-result { background: var(--surface); color: var(--ink); border-radius: 18px; border: 1px solid var(--border); padding: 14px; box-shadow: var(--shadow-soft); display: flex; gap: 12px; align-items: center; }
+    .review-card img { width: 64px; height: 84px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+    .review-body, .search-result-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .field, .settings-select, .review-input { width: 100%; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 14px; color: var(--ink); background: var(--surface); outline: none; }
+    .field:focus, .settings-select:focus, .review-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--focus); }
     .review-actions { display: flex; gap: 8px; }
     .btn-mini { padding: 8px 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .btn { flex: 1; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .btn-primary, .search-action { background: var(--primary); color: #ffffff; }
     .btn-secondary { background: var(--surface-soft); color: var(--primary); border: 1px solid var(--border); }
     .btn-danger, .btn-danger-mini { background: #faeeee; color: var(--danger); border: 1px solid #efd6d7; width: 100%; margin-top: 8px; }
-
     .search-row { display: flex; gap: 8px; }
     .search-action { padding: 0 16px; border-radius: 12px; font-weight: 700; cursor: pointer; border: none; }
     .search-status { color: var(--primary); font-size: 13px; min-height: 20px; }
@@ -605,113 +336,19 @@
     .search-result-title { color: var(--primary); font-weight: 700; font-size: 15px; }
     .search-result-meta { color: var(--muted); font-size: 12px; }
 
-    .cover-frame {
-      position: relative;
-      overflow: hidden;
-      background: var(--primary);
-      flex-shrink: 0;
-    }
+    .cover-frame { position: relative; overflow: hidden; background: var(--primary); flex-shrink: 0; }
+    .cover-frame img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-plain { position: absolute; inset: 0; z-index: 1; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--primary); color: #ffffff; gap: 4px; }
+    .cover-plain-title { font-weight: 700; font-size: clamp(11px, 2.8vw, 15px); line-height: 1.15; color: #ffffff; overflow-wrap: anywhere; }
+    .cover-plain-author { font-weight: 400; font-size: clamp(9px, 2.2vw, 12px); line-height: 1.2; color: #ffffff; opacity: 0.94; overflow-wrap: anywhere; }
+    .library-cover { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-    .cover-frame img {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .cover-plain {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      padding: 10px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      background: var(--primary);
-      color: #ffffff;
-      gap: 4px;
-    }
-
-    .cover-plain-title {
-      font-weight: 700;
-      font-size: clamp(11px, 2.8vw, 15px);
-      line-height: 1.15;
-      color: #ffffff;
-      overflow-wrap: anywhere;
-    }
-
-    .cover-plain-author {
-      font-weight: 400;
-      font-size: clamp(9px, 2.2vw, 12px);
-      line-height: 1.2;
-      color: #ffffff;
-      opacity: 0.94;
-      overflow-wrap: anywhere;
-    }
-
-    .library-cover {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .detail-card {
-      position: relative;
-      overflow: hidden;
-      margin: auto;
-      width: 92%;
-      max-width: 370px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 22px;
-      text-align: center;
-      border-radius: 24px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-soft);
-    }
-
-    .detail-backdrop {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .detail-backdrop img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: blur(18px) saturate(1.15);
-      transform: scale(1.12);
-      opacity: 0.3;
-      display: block;
-    }
-
-    .detail-backdrop-plain {
-      width: 100%;
-      height: 100%;
-      background: color-mix(in srgb, var(--primary) 12%, #ffffff);
-    }
-
-    .detail-content {
-      position: relative;
-      z-index: 1;
-    }
-
-    .detail-thumb {
-      width: 162px;
-      height: 236px;
-      margin: 0 auto 14px;
-      border-radius: 14px;
-      box-shadow: 0 10px 24px rgba(30, 8, 15, 0.16);
-    }
-
+    .detail-card { position: relative; overflow: hidden; margin: auto; width: 92%; max-width: 370px; max-height: 90vh; overflow-y: auto; padding: 22px; text-align: center; border-radius: 24px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-soft); }
+    .detail-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .detail-backdrop img { width: 100%; height: 100%; object-fit: cover; filter: blur(18px) saturate(1.15); transform: scale(1.12); opacity: 0.3; display: block; }
+    .detail-backdrop-plain { width: 100%; height: 100%; background: color-mix(in srgb, var(--primary) 12%, #ffffff); }
+    .detail-content { position: relative; z-index: 1; }
+    .detail-thumb { width: 162px; height: 236px; margin: 0 auto 14px; border-radius: 14px; box-shadow: 0 10px 24px rgba(30, 8, 15, 0.16); }
     .detail-card h2 { font-size: 21px; margin-bottom: 6px; color: var(--primary); }
     .detail-meta { color: var(--ink); font-size: 14px; margin-bottom: 16px; line-height: 1.5; }
     .detail-curiosity { display: none; text-align: left; background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin: 10px 0; }
@@ -727,28 +364,13 @@
     .settings-check input { width: 18px; height: 18px; accent-color: var(--primary); }
     .settings-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .data-summary { padding: 10px 12px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; color: var(--ink); font-size: 12px; }
+    .debug-box { margin-top: 10px; padding: 10px 12px; background: #1c1718; color: #f7ecee; border-radius: 12px; font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-all; max-height: 160px; overflow-y: auto; }
     .maintenance-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .maintenance-row:last-child { border-bottom: 0; }
 
-    .palette-squares {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .palette-square {
-      height: 40px;
-      border-radius: 8px;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-
-    .palette-square.active {
-      border-color: var(--ink);
-      transform: scale(1.04);
-    }
+    .palette-squares { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
+    .palette-square { height: 40px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease; }
+    .palette-square.active { border-color: var(--ink); transform: scale(1.04); }
 
     @media (max-width: 560px) {
       header { padding: 12px 14px; }
@@ -931,6 +553,16 @@
       </section>
 
       <section class="settings-card">
+        <h3>Copertine e diagnostica</h3>
+        <p class="settings-help">Rifà la ricerca delle copertine per tutti i libri già salvati e mostra l'ultimo esito.</p>
+        <div class="settings-actions">
+          <button class="btn btn-primary" id="refreshCoversBtn">Ricarica copertine</button>
+          <button class="btn btn-secondary" id="testCoverBtn">Test 1984</button>
+        </div>
+        <div class="debug-box" id="coverDebugLog">Log copertine vuoto.</div>
+      </section>
+
+      <section class="settings-card">
         <h3>Dati e manutenzione</h3>
         <div class="data-summary" id="dataSummary">Calcolo in corso…</div>
         <div class="settings-actions">
@@ -1027,6 +659,14 @@
     let selectedColor = impostazioni.accentColor;
     const apiCache = new Map();
     const coverCache = new Map();
+    const debugLogs = [];
+
+    function logCover(msg) {
+      debugLogs.unshift(`${new Date().toLocaleTimeString('it-IT')} ${msg}`);
+      if (debugLogs.length > 25) debugLogs.length = 25;
+      const el = document.getElementById('coverDebugLog');
+      if (el) el.textContent = debugLogs.join('\n');
+    }
 
     const scaffaleEl = document.getElementById('scaffale');
     const vuotoEl = document.getElementById('vuoto');
@@ -1157,21 +797,98 @@
         .replace(/([?&])zoom=\d+/gi, '$1zoom=1');
     }
 
-    function candidatiCopertina(libro) {
-      const list = [];
+    function proxyImmagine(url) {
+      const clean = normalizzaUrlCopertina(url);
+      if (!clean) return '';
+      return `https://images.weserv.nl/?url=${encodeURIComponent(clean.replace(/^https?:\/\//i, ''))}&w=320&h=480&fit=cover&output=jpg`;
+    }
+
+    function testaImmagine(url, timeoutMs = 4500) {
+      return new Promise((resolve) => {
+        if (!url) return resolve(false);
+        const im = new Image();
+        let done = false;
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          resolve(ok);
+        };
+        const timer = setTimeout(() => finish(false), timeoutMs);
+        im.onload = () => finish(im.naturalWidth > 16 && im.naturalHeight > 16);
+        im.onerror = () => finish(false);
+        im.src = url;
+      });
+    }
+
+    async function risolviCopertinaValida(libro) {
+      const key = `${libro.isbn || ''}|${pulisciToken(libro.titolo)}|${pulisciToken(libro.autore)}`;
+      if (coverCache.has(key)) return coverCache.get(key);
+
+      const diretti = [];
       const raw = normalizzaUrlCopertina(libro.copertina);
       if (raw) {
-        list.push(raw);
-        if (raw.includes('books.google.') && raw.includes('zoom=1')) {
-          list.push(raw.replace('zoom=1', 'zoom=0'));
-        }
+        diretti.push(raw);
+        if (raw.includes('books.google.')) diretti.push(proxyImmagine(raw));
       }
       const isbn = String(libro.isbn || '').replace(/[^0-9X]/gi, '');
       if (isbn) {
-        list.push(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`);
-        list.push(`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg`);
+        diretti.push(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`);
       }
-      return [...new Set(list)];
+
+      for (const candidate of [...new Set(diretti)]) {
+        if (await testaImmagine(candidate)) {
+          coverCache.set(key, candidate);
+          logCover(`OK diretto: ${libro.titolo} -> ${candidate}`);
+          return candidate;
+        }
+      }
+
+      try {
+        const q = [libro.titolo, libro.autore && libro.autore !== 'Autore sconosciuto' ? libro.autore : ''].filter(Boolean).join(' ').trim();
+        if (q) {
+          const olRes = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=5`).catch(() => null);
+          if (olRes?.ok) {
+            const olData = await olRes.json();
+            const doc = (olData.docs || []).find(d => d.cover_i);
+            if (doc) {
+              const olUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
+              if (await testaImmagine(olUrl)) {
+                coverCache.set(key, olUrl);
+                logCover(`OK OpenLibrary: ${libro.titolo} -> ${olUrl}`);
+                return olUrl;
+              }
+            }
+          }
+
+          const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=5&printType=books`).catch(() => null);
+          if (gbRes?.ok) {
+            const gbData = await gbRes.json();
+            for (const item of gbData.items || []) {
+              const links = item.volumeInfo?.imageLinks || {};
+              const gbUrl = normalizzaUrlCopertina(links.thumbnail || links.smallThumbnail || links.medium || links.large);
+              if (!gbUrl) continue;
+              if (await testaImmagine(gbUrl)) {
+                coverCache.set(key, gbUrl);
+                logCover(`OK GoogleBooks: ${libro.titolo} -> ${gbUrl}`);
+                return gbUrl;
+              }
+              const proxied = proxyImmagine(gbUrl);
+              if (await testaImmagine(proxied)) {
+                coverCache.set(key, proxied);
+                logCover(`OK Proxy: ${libro.titolo} -> ${proxied}`);
+                return proxied;
+              }
+            }
+          }
+        }
+      } catch (e) {
+        logCover(`ERR archivio: ${libro.titolo} -> ${e.message}`);
+      }
+
+      logCover(`FALLITA: ${libro.titolo}`);
+      coverCache.set(key, '');
+      return '';
     }
 
     function creaQuadroRiserva(libro) {
@@ -1187,117 +904,25 @@
       return plain;
     }
 
-    function persistiCopertinaLibro(libro, url) {
-      if (!url || libro.copertina === url) return;
-      libro.copertina = url;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(libri)); } catch (e) {}
-    }
-
-    async function risolviCopertinaArchivi(libro) {
-      const isbn = String(libro.isbn || '').replace(/[^0-9X]/gi, '');
-      const key = `${isbn}|${pulisciToken(libro.titolo)}|${pulisciToken(libro.autore)}`;
-      if (coverCache.has(key)) return coverCache.get(key);
-
-      try {
-        if (isbn) {
-          const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}&maxResults=3`).catch(() => null);
-          if (gbRes?.ok) {
-            const data = await gbRes.json();
-            for (const item of data.items || []) {
-              const links = item.volumeInfo?.imageLinks || {};
-              const candidate = normalizzaUrlCopertina(links.extraLarge || links.large || links.medium || links.thumbnail || links.smallThumbnail);
-              if (candidate) {
-                coverCache.set(key, candidate);
-                return candidate;
-              }
-            }
-          }
-        }
-
-        const qParts = [libro.titolo, libro.autore && libro.autore !== 'Autore sconosciuto' ? libro.autore : ''].filter(Boolean).join(' ').trim();
-        if (qParts) {
-          const [gbRes, olRes] = await Promise.all([
-            fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(qParts)}&maxResults=5&printType=books`).catch(() => null),
-            fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(qParts)}&limit=5`).catch(() => null)
-          ]);
-
-          if (gbRes?.ok) {
-            const data = await gbRes.json();
-            for (const item of data.items || []) {
-              const links = item.volumeInfo?.imageLinks || {};
-              const candidate = normalizzaUrlCopertina(links.extraLarge || links.large || links.medium || links.thumbnail || links.smallThumbnail);
-              if (candidate) {
-                coverCache.set(key, candidate);
-                return candidate;
-              }
-            }
-          }
-
-          if (olRes?.ok) {
-            const data = await olRes.json();
-            const doc = (data.docs || []).find(d => d.cover_i);
-            if (doc) {
-              const candidate = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
-              coverCache.set(key, candidate);
-              return candidate;
-            }
-          }
-        }
-      } catch (e) {}
-
-      coverCache.set(key, '');
-      return '';
-    }
-
     function creaCopertina(libro, className = 'cover-frame', onLoaded) {
       const frame = document.createElement('div');
       frame.className = className;
       frame.appendChild(creaQuadroRiserva(libro));
 
-      const urls = candidatiCopertina(libro);
-      const img = document.createElement('img');
-      img.alt = `Copertina di ${libro.titolo || 'libro'}`;
-      img.loading = 'lazy';
-      img.referrerPolicy = 'no-referrer';
-
-      let idx = 0;
-      let triedArchive = false;
-
-      const handleLoad = () => {
-        if (img.naturalWidth <= 2 && img.naturalHeight <= 2) {
-          img.onerror();
-          return;
-        }
-        persistiCopertinaLibro(libro, img.currentSrc || img.src);
-        if (typeof onLoaded === 'function') onLoaded(img.currentSrc || img.src);
-      };
-
-      const handleError = async () => {
-        if (idx < urls.length) {
-          img.src = urls[idx++];
-          return;
-        }
-        if (!triedArchive) {
-          triedArchive = true;
-          const resolved = await risolviCopertinaArchivi(libro);
-          if (resolved) {
-            img.src = resolved;
-            return;
-          }
-        }
-        img.remove();
-      };
-
-      img.addEventListener('load', handleLoad);
-      img.addEventListener('error', handleError);
-
-      if (urls.length > 0) {
-        img.src = urls[idx++];
+      risolviCopertinaValida(libro).then((validUrl) => {
+        if (!validUrl || !frame.isConnected) return;
+        const img = document.createElement('img');
+        img.src = validUrl;
+        img.alt = `Copertina di ${libro.titolo || 'libro'}`;
+        img.onerror = () => img.remove();
         frame.appendChild(img);
-      } else {
-        frame.appendChild(img);
-        handleError();
-      }
+        if (libro.copertina !== validUrl) {
+          libro.copertina = validUrl;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(libri)); } catch (e) {}
+        }
+        if (typeof onLoaded === 'function') onLoaded(validUrl);
+      });
+
       return frame;
     }
 
@@ -1418,7 +1043,6 @@
         const bgImg = document.createElement('img');
         bgImg.src = url;
         bgImg.alt = '';
-        bgImg.referrerPolicy = 'no-referrer';
         bgImg.onerror = () => { backdrop.innerHTML = '<div class="detail-backdrop-plain"></div>'; };
         backdrop.appendChild(bgImg);
       };
@@ -1994,6 +1618,25 @@
       settingsModal.classList.remove('active');
       aggiornaNavAttiva('navLibraryBtn');
     };
+
+    document.getElementById('refreshCoversBtn').onclick = async () => {
+      coverCache.clear();
+      mostraToast('Ricarico le copertine…');
+      for (const libro of libri) {
+        libro.copertina = '';
+        await risolviCopertinaValida(libro);
+      }
+      salvaStato();
+      mostraToast('Copertine aggiornate.');
+    };
+
+    document.getElementById('testCoverBtn').onclick = async () => {
+      coverCache.clear();
+      const sample = { titolo: '1984', autore: 'George Orwell', isbn: '9780451524935' };
+      const url = await risolviCopertinaValida(sample);
+      mostraToast(url ? 'Test 1984 OK' : 'Test 1984 fallito');
+    };
+
     document.getElementById('saveSettingsBtn').onclick = async () => {
       const oldLang = impostazioni.language;
       impostazioni.accentColor = selectedColor;
