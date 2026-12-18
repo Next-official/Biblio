@@ -335,9 +335,10 @@
     .search-result-title { color: var(--primary); font-weight: 700; font-size: 15px; }
     .search-result-meta { color: var(--muted); font-size: 12px; }
 
-    .cover-frame { position: relative; overflow: hidden; background: var(--primary); flex-shrink: 0; }
+    .cover-frame { position: relative; overflow: hidden; background-color: var(--primary); background-size: cover; background-position: center; flex-shrink: 0; }
     .cover-frame img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cover-plain { position: absolute; inset: 0; z-index: 1; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--primary); color: #ffffff; gap: 4px; }
+    .cover-frame.has-cover .cover-plain { opacity: 0; pointer-events: none; }
+    .cover-plain { position: absolute; inset: 0; z-index: 1; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--primary); color: #ffffff; gap: 4px; transition: opacity 0.2s ease; }
     .cover-plain-title { font-weight: 700; font-size: clamp(11px, 2.8vw, 15px); line-height: 1.15; color: #ffffff; overflow-wrap: anywhere; }
     .cover-plain-author { font-weight: 400; font-size: clamp(9px, 2.2vw, 12px); line-height: 1.2; color: #ffffff; opacity: 0.94; overflow-wrap: anywhere; }
     .library-cover { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -871,17 +872,22 @@
       let idx = 0;
       let triedFallback = false;
 
-      const onOk = () => {
-        if (img.naturalWidth <= 2 && img.naturalHeight <= 2) {
-          img.onerror();
-          return;
-        }
-        const finalUrl = img.currentSrc || img.src;
+      const applyLoadedUrl = (finalUrl) => {
+        frame.classList.add('has-cover');
+        frame.style.backgroundImage = `url("${finalUrl.replace(/"/g, '%22')}")`;
         if (libro.copertina !== finalUrl) {
           libro.copertina = finalUrl;
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(libri)); } catch (e) {}
         }
         if (typeof onLoaded === 'function') onLoaded(finalUrl);
+      };
+
+      const onOk = () => {
+        if (img.naturalWidth <= 2 && img.naturalHeight <= 2) {
+          img.onerror();
+          return;
+        }
+        applyLoadedUrl(img.currentSrc || img.src);
       };
 
       const onFail = async () => {
@@ -897,17 +903,18 @@
             return;
           }
         }
-        img.remove();
+        frame.classList.remove('has-cover');
+        frame.style.backgroundImage = '';
+        img.style.display = 'none';
       };
 
       img.addEventListener('load', onOk);
       img.addEventListener('error', onFail);
 
+      frame.appendChild(img);
       if (urls.length > 0) {
         img.src = urls[idx++];
-        frame.appendChild(img);
       } else {
-        frame.appendChild(img);
         onFail();
       }
       return frame;
@@ -1576,6 +1583,25 @@
       setTimeout(() => URL.revokeObjectURL(url), 1200);
     }
 
+    async function ricaricaCopertineEPagine(silenzioso = false) {
+      coverCache.clear();
+      if (!silenzioso) mostraToast('Ricarico copertine e pagine…');
+      let aggiornati = false;
+      for (const libro of libri) {
+        if (!libro.copertina) {
+          const cov = await cercaCopertinaFallback(libro);
+          if (cov) { libro.copertina = cov; aggiornati = true; }
+        }
+        if (!(Number(libro.pagine) > 0)) {
+          const p = await risolviPagineLibro(libro);
+          if (p) { libro.pagine = p; aggiornati = true; }
+        }
+      }
+      if (aggiornati) salvaStato();
+      else renderLibreria();
+      if (!silenzioso) mostraToast('Copertine e pagine aggiornate.');
+    }
+
     torchBtn.onclick = async () => {
       if (!track) return;
       try {
@@ -1664,20 +1690,7 @@
       aggiornaNavAttiva('navLibraryBtn');
     };
 
-    document.getElementById('refreshCoversBtn').onclick = async () => {
-      coverCache.clear();
-      mostraToast('Ricarico copertine e pagine…');
-      for (const libro of libri) {
-        const cov = await cercaCopertinaFallback(libro);
-        if (cov) libro.copertina = cov;
-        if (!(Number(libro.pagine) > 0)) {
-          const p = await risolviPagineLibro(libro);
-          if (p) libro.pagine = p;
-        }
-      }
-      salvaStato();
-      mostraToast('Copertine e pagine aggiornate.');
-    };
+    document.getElementById('refreshCoversBtn').onclick = () => ricaricaCopertineEPagine(false);
 
     document.getElementById('saveSettingsBtn').onclick = async () => {
       const oldLang = impostazioni.language;
@@ -1757,6 +1770,7 @@
     aggiornaCodaUI();
     renderLibreria();
     aggiornaRiepilogoDati();
+    if (libri.length > 0) ricaricaCopertineEPagine(true);
   </script>
 </body>
 </html>
