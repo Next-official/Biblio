@@ -632,3 +632,219 @@
 
     function ruotaCanvas(srcCanvas, angle) {
       const w = srcCanvas.width;
+      const h = srcCanvas.height;
+      workCanvas.width = (angle === 90 || angle === 270) ? h : w;
+      workCanvas.height = (angle === 90 || angle === 270) ? w : h;
+      workCtx.save();
+      workCtx.translate(workCanvas.width / 2, workCanvas.height / 2);
+      workCtx.rotate((angle * Math.PI) / 180);
+      workCtx.drawImage(srcCanvas, -w / 2, -h / 2, w, h);
+      workCtx.restore();
+    }
+
+    async function analizzaFotoInCoda() {
+      if (fotoInCoda.length === 0) return;
+      analyzeModal.classList.add('active');
+      paletteRow.innerHTML = '';
+
+      if (!worker) {
+        loaderTitle.textContent = 'Preparazione lettore...';
+        worker = await Tesseract.createWorker('ita+eng');
+      }
+
+      const coda = [...fotoInCoda];
+      fotoInCoda = [];
+      aggiornaCodaUI();
+
+      for (let i = 0; i < coda.length; i++) {
+        const src = coda[i];
+        const img = await new Promise((resolve) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.src = src;
+        });
+
+        const colori = estraiColoriDominanti(img);
+        paletteRow.innerHTML = colori.map(c => `<div class="palette-chip" style="background:${c}"></div>`).join('');
+
+        const strips = creaStrisceVerticali(img, 6);
+        let trovatiInFoto = 0;
+
+        for (let s = 0; s < strips.length; s++) {
+          loaderTitle.textContent = `Foto ${i + 1}/${coda.length} · Costa ${s + 1}/${strips.length}`;
+          loaderSub.textContent = 'Controllo orientamento verticale...';
+
+          let candidato = '';
+          for (const angle of [90, 270]) {
+            ruotaCanvas(strips[s], angle);
+            const { data } = await worker.recognize(workCanvas);
+            const righe = (data.lines || [])
+              .filter(l => l.confidence >= 68)
+              .map(l => pulisciTesto(l.text))
+              .filter(t => t.length >= 6)
+              .sort((a, b) => b.length - a.length);
+            if (righe.length > 0) {
+              candidato = righe[0];
+              break;
+            }
+          }
+
+          if (!candidato) {
+            const thumb = document.createElement('canvas');
+            thumb.width = 96;
+            thumb.height = 128;
+            thumb.getContext('2d').drawImage(strips[s], 0, 0, 96, 128);
+            daControllare.unshift({ thumb: thumb.toDataURL('image/jpeg', 0.7), suggerimento: '', colore: colori[0] || '#6b152d' });
+            continue;
+          }
+
+          loaderSub.textContent = `Verifica forte: ${candidato}`;
+          const trovato = await cercaLibroStrict(candidato, false, false);
+          if (trovato && !libri.some(l => l.titolo.toLowerCase() === trovato.titolo.toLowerCase())) {
+            libri.unshift({ id: `${Date.now()}-${i}-${s}`, ...trovato, colore: colori[0] || '#6b152d' });
+            trovatiInFoto++;
+          } else {
+            const thumb = document.createElement('canvas');
+            thumb.width = 96;
+            thumb.height = 128;
+            thumb.getContext('2d').drawImage(strips[s], 0, 0, 96, 128);
+            daControllare.unshift({ thumb: thumb.toDataURL('image/jpeg', 0.7), suggerimento: candidato, colore: colori[0] || '#6b152d' });
+          }
+          salvaStato();
+        }
+        loaderSub.textContent = `Foto ${i + 1}: ${trovatiInFoto} confermati, resto in revisione`;
+      }
+
+      setTimeout(() => {
+        analyzeModal.classList.remove('active');
+      }, 650);
+    }
+
+    async function avviaCameraCosta() {
+      await stopBarcode();
+      barcodeReaderEl.style.display = 'none';
+      video.style.display = 'block';
+      torchBtn.style.display = 'block';
+      snapBtn.style.display = 'block';
+      statusText.textContent = 'Inquadra pochi libri alla volta (6–8 coste) per foto';
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
+        });
+        video.srcObject = stream;
+        track = stream.getVideoTracks()[0];
+      } catch (e) {
+        statusText.textContent = 'Permesso fotocamera negato o non disponibile.';
+      }
+    }
+
+    function stopCameraCosta() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+        track = null;
+        torchOn = false;
+      }
+    }
+
+    async function avviaBarcode() {
+      stopCameraCosta();
+      video.style.display = 'none';
+      torchBtn.style.display = 'none';
+      snapBtn.style.display = 'none';
+      barcodeReaderEl.style.display = 'block';
+      statusText.textContent = 'Piano B: inquadra il barcode ISBN';
+
+      html5Qr = new Html5Qrcode('barcode-reader');
+      try {
+        await html5Qr.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 260, height: 140 } },
+          async (decodedText) => {
+            await stopBarcode();
+            scannerModal.classList.remove('active');
+            const trovato = await cercaLibroStrict(decodedText, true, false);
+            if (trovato && !libri.some(l => l.titolo.toLowerCase() === trovato.titolo.toLowerCase())) {
+              libri.unshift({ id: decodedText, ...trovato, colore: '#6b152d' });
+              salvaStato();
+            }
+          }
+        );
+      } catch (e) {
+        statusText.textContent = 'Errore avvio scanner barcode.';
+      }
+    }
+
+    async function stopBarcode() {
+      if (html5Qr) {
+        try {
+          await html5Qr.stop();
+          html5Qr.clear();
+        } catch (e) {}
+        html5Qr = null;
+      }
+    }
+
+    snapBtn.onclick = () => {
+      if (!video.videoWidth) return;
+      const c = document.createElement('canvas');
+      c.width = Math.min(video.videoWidth, 1600);
+      c.height = Math.round((video.videoHeight / video.videoWidth) * c.width);
+      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+      fotoInCoda.push(c.toDataURL('image/jpeg', 0.92));
+      aggiornaCodaUI();
+      statusText.textContent = `Foto ${fotoInCoda.length} salvata in coda`;
+    };
+
+    torchBtn.onclick = async () => {
+      if (!track) return;
+      try {
+        torchOn = !torchOn;
+        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+        torchBtn.textContent = torchOn ? 'Spegni Torcia' : 'Torcia';
+      } catch (e) {
+        statusText.textContent = 'Torcia non supportata qui.';
+      }
+    };
+
+    modeCostaBtn.onclick = () => {
+      currentMode = 'costa';
+      modeCostaBtn.classList.add('active');
+      modeBarcodeBtn.classList.remove('active');
+      avviaCameraCosta();
+    };
+
+    modeBarcodeBtn.onclick = () => {
+      currentMode = 'barcode';
+      modeBarcodeBtn.classList.add('active');
+      modeCostaBtn.classList.remove('active');
+      avviaBarcode();
+    };
+
+    document.getElementById('openScannerBtn').onclick = () => {
+      scannerModal.classList.add('active');
+      aggiornaCodaUI();
+      if (currentMode === 'costa') avviaCameraCosta();
+      else avviaBarcode();
+    };
+
+    document.getElementById('closeScannerBtn').onclick = async () => {
+      stopCameraCosta();
+      await stopBarcode();
+      scannerModal.classList.remove('active');
+      if (currentMode === 'costa' && fotoInCoda.length > 0) {
+        analizzaFotoInCoda();
+      }
+    };
+
+    openReviewBtn.onclick = () => {
+      renderReview();
+      reviewModal.classList.add('active');
+    };
+    document.getElementById('closeReviewBtn').onclick = () => reviewModal.classList.remove('active');
+
+    renderLibreria();
+  </script>
+</body>
+</html>
