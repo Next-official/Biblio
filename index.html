@@ -62,7 +62,6 @@
       padding: 8px;
       height: 100%;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
@@ -70,9 +69,7 @@
       color: #4a0e1f;
       font-size: 12px;
       font-weight: 600;
-      gap: 6px;
     }
-    .swatch-dot { width: 16px; height: 16px; border-radius: 999px; border: 2px solid #4a0e1f; }
 
     .vuoto {
       text-align: center;
@@ -190,67 +187,72 @@
       gap: 10px;
       border-top: 1px solid #ffffff26;
     }
-    .status { text-align: center; font-size: 13px; color: #ffffff; min-height: 18px; }
-    .controls { display: flex; gap: 10px; }
-    .btn {
-      flex: 1;
-      padding: 12px;
-      border: none;
-      border-radius: 11px;
-      font-size: 15px;
+    .status { text-align: center; font-size: 14px; font-weight: 600; color: #ffffff; min-height: 18px; }
+    .torch-big {
+      width: 100%;
+      padding: 16px;
+      border: 2px solid #ffffff;
+      border-radius: 14px;
+      background: #6b152d;
+      color: #ffffff;
+      font-size: 17px;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-primary { background: #ffffff; color: #4a0e1f; }
-    .btn-secondary { background: #6b152d; color: #ffffff; border: 1px solid #ffffff40; }
+    .torch-big.on { background: #ffffff; color: #4a0e1f; }
 
     .book-loader {
       margin: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
       padding: 24px;
-      width: 90%;
-      max-width: 360px;
+      width: 88%;
+      max-width: 320px;
     }
-    .book-3d {
+    .book-easy {
       position: relative;
-      width: 170px;
-      height: 120px;
-      perspective: 900px;
-    }
-    .book-cover {
-      position: absolute;
-      inset: 0;
+      width: 112px;
+      height: 82px;
       background: #6b152d;
       border: 3px solid #ffffff;
-      border-radius: 8px 14px 14px 8px;
-      box-shadow: 0 14px 28px rgba(0,0,0,0.55);
+      border-radius: 6px 12px 12px 6px;
+      overflow: hidden;
     }
-    .page-flip {
+    .book-easy::before {
+      content: "";
       position: absolute;
       top: 6px;
       bottom: 6px;
       left: 10px;
       right: 8px;
       background: #ffffff;
-      border-radius: 2px 10px 10px 2px;
+      border-radius: 2px 8px 8px 2px;
       transform-origin: left center;
-      animation: flipPage 1.15s ease-in-out infinite;
-      box-shadow: inset -6px 0 12px rgba(74, 14, 31, 0.16);
+      animation: easyFlip 1s ease-in-out infinite;
     }
-    .page-flip:nth-child(2) { animation-delay: 0.28s; }
-    .page-flip:nth-child(3) { animation-delay: 0.56s; }
-    @keyframes flipPage {
-      0% { transform: rotateY(0deg); }
-      50% { transform: rotateY(-158deg); }
-      100% { transform: rotateY(0deg); }
+    @keyframes easyFlip {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(0.18); }
     }
-    .loader-title { font-size: 20px; font-weight: 700; color: #ffffff; text-align: center; }
-    .loader-sub { font-size: 14px; color: #f6e7eb; text-align: center; min-height: 20px; }
-    .palette-row { display: flex; gap: 8px; justify-content: center; min-height: 26px; }
-    .palette-chip { width: 26px; height: 26px; border-radius: 8px; border: 2px solid #ffffff; }
+    .loader-pct { font-size: 32px; font-weight: 700; color: #ffffff; line-height: 1; }
+    .loader-photo { font-size: 15px; font-weight: 600; color: #f6e7eb; }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #4a0e1f;
+      border: 2px solid #ffffff55;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
 
     .review-list {
       flex: 1;
@@ -281,6 +283,16 @@
     }
     .review-actions { display: flex; gap: 8px; }
     .btn-mini { padding: 8px 12px; border: none; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: #ffffff; color: #4a0e1f; }
 
     .detail-card {
       margin: auto;
@@ -310,18 +322,18 @@
 
   <main>
     <div class="scaffale" id="scaffale"></div>
-    <div class="vuoto" id="vuoto">Lo scaffale è vuoto.<br>Scatta le coste (meglio 6–8 libri per foto) e chiudi per analizzarle.</div>
+    <div class="vuoto" id="vuoto">Scorri le coste: l'app scatta da sola finché vede novità.</div>
   </main>
 
-  <button class="fab" id="openScannerBtn">Scatta coste</button>
+  <button class="fab" id="openScannerBtn">Avvia auto-scatto</button>
 
   <div class="modal" id="scannerModal">
     <div class="modal-top">
       <div class="mode-switch">
-        <button class="mode-btn active" id="modeCostaBtn">Foto Coste</button>
+        <button class="mode-btn active" id="modeCostaBtn">Auto Coste</button>
         <button class="mode-btn" id="modeBarcodeBtn">Barcode</button>
       </div>
-      <button class="close-btn" id="closeScannerBtn">Chiudi &amp; Analizza</button>
+      <button class="close-btn" id="closeScannerBtn">Chiudi</button>
     </div>
 
     <div class="cam-area">
@@ -331,31 +343,25 @@
     </div>
 
     <div class="modal-bottom">
-      <div class="status" id="statusText">Scatta foto nitide alle coste, poi premi Chiudi &amp; Analizza</div>
-      <div class="controls">
-        <button class="btn btn-secondary" id="torchBtn">Torcia</button>
-        <button class="btn btn-primary" id="snapBtn">Salva Foto (0)</button>
-      </div>
+      <div class="status" id="statusText">Auto-scatto: 0 foto</div>
+      <button class="torch-big" id="torchBtn">TORCIA</button>
     </div>
   </div>
 
   <div class="modal" id="analyzeModal">
     <div class="book-loader">
-      <div class="book-3d">
-        <div class="book-cover"></div>
-        <div class="page-flip"></div>
-        <div class="page-flip"></div>
-        <div class="page-flip"></div>
+      <div class="book-easy"></div>
+      <div class="loader-pct" id="loaderPct">0%</div>
+      <div class="loader-photo" id="loaderPhoto">Foto 0/0</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
       </div>
-      <div class="loader-title" id="loaderTitle">Analisi pagine in corso...</div>
-      <div class="loader-sub" id="loaderSub">Taglio strisce, colori e titoli</div>
-      <div class="palette-row" id="paletteRow"></div>
     </div>
   </div>
 
   <div class="modal" id="reviewModal">
     <div class="modal-top">
-      <strong style="font-size:17px;">Coste da controllare</strong>
+      <strong style="font-size:17px;">Da controllare</strong>
       <button class="close-btn" id="closeReviewBtn">Chiudi</button>
     </div>
     <div class="review-list" id="reviewList"></div>
@@ -366,13 +372,19 @@
   </div>
 
   <canvas id="workCanvas" style="display:none;"></canvas>
+  <canvas id="diffCanvas" style="display:none;"></canvas>
 
   <script>
-    const STORAGE_KEY = 'mia_libreria_borgogna_v3';
-    const REVIEW_KEY = 'mia_libreria_review_v3';
+    const STORAGE_KEY = 'mia_libreria_borgogna_v5';
+    const REVIEW_KEY = 'mia_libreria_review_v5';
+    const MAX_AUTO_SHOTS = 60;
+    const DIFF_THRESHOLD = 14;
+
     let libri = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let daControllare = JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
     let fotoInCoda = [];
+    let lastSignature = null;
+    let autoTimer = null;
     let stream = null;
     let track = null;
     let torchOn = false;
@@ -393,21 +405,29 @@
     const video = document.getElementById('video');
     const workCanvas = document.getElementById('workCanvas');
     const workCtx = workCanvas.getContext('2d');
+    const diffCanvas = document.getElementById('diffCanvas');
+    const diffCtx = diffCanvas.getContext('2d');
     const barcodeReaderEl = document.getElementById('barcode-reader');
     const queueStrip = document.getElementById('queueStrip');
     const statusText = document.getElementById('statusText');
     const torchBtn = document.getElementById('torchBtn');
-    const snapBtn = document.getElementById('snapBtn');
     const modeCostaBtn = document.getElementById('modeCostaBtn');
     const modeBarcodeBtn = document.getElementById('modeBarcodeBtn');
-    const loaderTitle = document.getElementById('loaderTitle');
-    const loaderSub = document.getElementById('loaderSub');
-    const paletteRow = document.getElementById('paletteRow');
+    const loaderPct = document.getElementById('loaderPct');
+    const loaderPhoto = document.getElementById('loaderPhoto');
+    const progressFill = document.getElementById('progressFill');
 
     function salvaStato() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(libri));
       localStorage.setItem(REVIEW_KEY, JSON.stringify(daControllare));
       renderLibreria();
+    }
+
+    function aggiornaAvanzamento(pct, fotoIdx, fotoTot) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      loaderPct.textContent = `${clamped}%`;
+      loaderPhoto.textContent = `Foto ${fotoIdx}/${fotoTot}`;
+      progressFill.style.width = `${clamped}%`;
     }
 
     function renderLibreria() {
@@ -428,8 +448,7 @@
         if (libro.copertina) {
           div.innerHTML = `<img src="${libro.copertina}" alt="${libro.titolo}">`;
         } else {
-          const col = libro.colore || '#6b152d';
-          div.innerHTML = `<div class="libro-fallback"><span class="swatch-dot" style="background:${col}"></span>${libro.titolo}</div>`;
+          div.innerHTML = `<div class="libro-fallback">${libro.titolo}</div>`;
         }
         div.onclick = () => apriDettaglio(libro);
         scaffaleEl.appendChild(div);
@@ -442,7 +461,7 @@
         <h2>${libro.titolo}</h2>
         <p>${libro.autore} · ${libro.pagine || 0} pagine</p>
         <button class="btn btn-primary" style="width:100%;border:2px solid #4a0e1f;" id="closeDetailBtn">Chiudi</button>
-        <button class="btn btn-danger" id="deleteBookBtn">Rimuovi dallo scaffale</button>
+        <button class="btn btn-danger" id="deleteBookBtn">Rimuovi</button>
       `;
       detailModal.classList.add('active');
       document.getElementById('closeDetailBtn').onclick = () => detailModal.classList.remove('active');
@@ -456,7 +475,7 @@
     function renderReview() {
       reviewList.innerHTML = '';
       if (daControllare.length === 0) {
-        reviewList.innerHTML = '<div class="vuoto" style="margin-top:40px;">Nessuna costa in sospeso.</div>';
+        reviewList.innerHTML = '<div class="vuoto" style="margin-top:40px;">Vuoto.</div>';
         return;
       }
       daControllare.forEach((item, idx) => {
@@ -465,9 +484,9 @@
         card.innerHTML = `
           <img src="${item.thumb}" alt="Costa">
           <div class="review-body">
-            <input class="review-input" id="revInput-${idx}" value="${item.suggerimento || ''}" placeholder="Scrivi titolo o ISBN">
+            <input class="review-input" id="revInput-${idx}" value="${item.suggerimento || ''}" placeholder="Titolo o ISBN">
             <div class="review-actions">
-              <button class="btn-mini btn-primary" style="border:1px solid #4a0e1f;" id="revSave-${idx}">Cerca &amp; Aggiungi</button>
+              <button class="btn-mini btn-primary" style="border:1px solid #4a0e1f;" id="revSave-${idx}">Salva</button>
               <button class="btn-mini" style="background:#7c2238;color:#fff;" id="revSkip-${idx}">Scarta</button>
             </div>
           </div>
@@ -480,7 +499,7 @@
           const isIsbn = /^[0-9X-]{10,17}$/i.test(q);
           const found = await cercaLibroStrict(q, isIsbn, true);
           if (found && !libri.some(l => l.titolo.toLowerCase() === found.titolo.toLowerCase())) {
-            libri.unshift({ id: `${Date.now()}-${idx}`, ...found, colore: item.colore || '#6b152d' });
+            libri.unshift({ id: `${Date.now()}-${idx}`, ...found });
           }
           daControllare.splice(idx, 1);
           salvaStato();
@@ -496,37 +515,63 @@
     }
 
     function aggiornaCodaUI() {
-      snapBtn.textContent = `Salva Foto (${fotoInCoda.length})`;
+      statusText.textContent = `Auto-scatto: ${fotoInCoda.length}/${MAX_AUTO_SHOTS}`;
       if (fotoInCoda.length === 0) {
         queueStrip.style.display = 'none';
         queueStrip.innerHTML = '';
         return;
       }
       queueStrip.style.display = 'flex';
-      queueStrip.innerHTML = fotoInCoda.map(src => `<img class="queue-thumb" src="${src}">`).join('');
+      queueStrip.innerHTML = fotoInCoda.slice(-15).map(src => `<img class="queue-thumb" src="${src}">`).join('');
     }
 
-    function estraiColoriDominanti(imgOrCanvas) {
-      const c = document.createElement('canvas');
-      c.width = 48;
-      c.height = 48;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(imgOrCanvas, 0, 0, 48, 48);
-      const pixels = ctx.getImageData(0, 0, 48, 48).data;
-      const buckets = new Map();
-
-      for (let i = 0; i < pixels.length; i += 16) {
-        const r = Math.round(pixels[i] / 48) * 48;
-        const g = Math.round(pixels[i + 1] / 48) * 48;
-        const b = Math.round(pixels[i + 2] / 48) * 48;
-        const key = `${Math.min(255, r)},${Math.min(255, g)},${Math.min(255, b)}`;
-        buckets.set(key, (buckets.get(key) || 0) + 1);
+    function calcolaFirmaFrame() {
+      diffCanvas.width = 32;
+      diffCanvas.height = 24;
+      diffCtx.drawImage(video, 0, 0, 32, 24);
+      const data = diffCtx.getImageData(0, 0, 32, 24).data;
+      const sig = new Uint8Array(32 * 24);
+      for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+        sig[j] = Math.round((data[i] + data[i + 1] + data[i + 2]) / 3);
       }
+      return sig;
+    }
 
-      return [...buckets.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 4)
-        .map(([rgb]) => `rgb(${rgb})`);
+    function differenzaMedia(a, b) {
+      if (!a || !b || a.length !== b.length) return 255;
+      let sum = 0;
+      for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+      return sum / a.length;
+    }
+
+    function avviaLoopAutoScatto() {
+      fermaLoopAutoScatto();
+      lastSignature = null;
+
+      const tick = () => {
+        if (currentMode !== 'costa' || !scannerModal.classList.contains('active')) return;
+        if (video.readyState === video.HAVE_ENOUGH_DATA && fotoInCoda.length < MAX_AUTO_SHOTS) {
+          const sig = calcolaFirmaFrame();
+          if (differenzaMedia(lastSignature, sig) >= DIFF_THRESHOLD) {
+            lastSignature = sig;
+            const c = document.createElement('canvas');
+            c.width = Math.min(video.videoWidth, 1400);
+            c.height = Math.round((video.videoHeight / video.videoWidth) * c.width);
+            c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+            fotoInCoda.push(c.toDataURL('image/jpeg', 0.88));
+            aggiornaCodaUI();
+          }
+        }
+        autoTimer = setTimeout(tick, 650);
+      };
+      autoTimer = setTimeout(tick, 500);
+    }
+
+    function fermaLoopAutoScatto() {
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
     }
 
     function pulisciTesto(raw) {
@@ -543,8 +588,7 @@
       const tokens = query.toLowerCase().split(/\s+/).filter(p => p.length >= 4);
       if (tokens.length < 2) return false;
       const target = `${titolo || ''} ${autore || ''}`.toLowerCase();
-      const hits = tokens.filter(t => target.includes(t)).length;
-      return hits >= 2;
+      return tokens.filter(t => target.includes(t)).length >= 2;
     }
 
     async function cercaGoogleBooks(query, strict) {
@@ -645,34 +689,31 @@
     async function analizzaFotoInCoda() {
       if (fotoInCoda.length === 0) return;
       analyzeModal.classList.add('active');
-      paletteRow.innerHTML = '';
-
-      if (!worker) {
-        loaderTitle.textContent = 'Preparazione lettore...';
-        worker = await Tesseract.createWorker('ita+eng');
-      }
 
       const coda = [...fotoInCoda];
       fotoInCoda = [];
       aggiornaCodaUI();
+      aggiornaAvanzamento(0, 0, coda.length);
+
+      if (!worker) {
+        worker = await Tesseract.createWorker('ita+eng');
+      }
+
+      const numStrisce = 6;
+      const totalSteps = coda.length * numStrisce;
+      let doneSteps = 0;
 
       for (let i = 0; i < coda.length; i++) {
-        const src = coda[i];
         const img = await new Promise((resolve) => {
           const im = new Image();
           im.onload = () => resolve(im);
-          im.src = src;
+          im.src = coda[i];
         });
 
-        const colori = estraiColoriDominanti(img);
-        paletteRow.innerHTML = colori.map(c => `<div class="palette-chip" style="background:${c}"></div>`).join('');
-
-        const strips = creaStrisceVerticali(img, 6);
-        let trovatiInFoto = 0;
+        const strips = creaStrisceVerticali(img, numStrisce);
 
         for (let s = 0; s < strips.length; s++) {
-          loaderTitle.textContent = `Foto ${i + 1}/${coda.length} · Costa ${s + 1}/${strips.length}`;
-          loaderSub.textContent = 'Controllo orientamento verticale...';
+          aggiornaAvanzamento((doneSteps / totalSteps) * 100, i + 1, coda.length);
 
           let candidato = '';
           for (const angle of [90, 270]) {
@@ -689,35 +730,26 @@
             }
           }
 
-          if (!candidato) {
-            const thumb = document.createElement('canvas');
-            thumb.width = 96;
-            thumb.height = 128;
-            thumb.getContext('2d').drawImage(strips[s], 0, 0, 96, 128);
-            daControllare.unshift({ thumb: thumb.toDataURL('image/jpeg', 0.7), suggerimento: '', colore: colori[0] || '#6b152d' });
-            continue;
-          }
-
-          loaderSub.textContent = `Verifica forte: ${candidato}`;
-          const trovato = await cercaLibroStrict(candidato, false, false);
+          const trovato = candidato ? await cercaLibroStrict(candidato, false, false) : null;
           if (trovato && !libri.some(l => l.titolo.toLowerCase() === trovato.titolo.toLowerCase())) {
-            libri.unshift({ id: `${Date.now()}-${i}-${s}`, ...trovato, colore: colori[0] || '#6b152d' });
-            trovatiInFoto++;
+            libri.unshift({ id: `${Date.now()}-${i}-${s}`, ...trovato });
           } else {
             const thumb = document.createElement('canvas');
             thumb.width = 96;
             thumb.height = 128;
             thumb.getContext('2d').drawImage(strips[s], 0, 0, 96, 128);
-            daControllare.unshift({ thumb: thumb.toDataURL('image/jpeg', 0.7), suggerimento: candidato, colore: colori[0] || '#6b152d' });
+            daControllare.unshift({ thumb: thumb.toDataURL('image/jpeg', 0.7), suggerimento: candidato });
           }
           salvaStato();
+
+          doneSteps++;
+          aggiornaAvanzamento((doneSteps / totalSteps) * 100, i + 1, coda.length);
         }
-        loaderSub.textContent = `Foto ${i + 1}: ${trovatiInFoto} confermati, resto in revisione`;
       }
 
       setTimeout(() => {
         analyzeModal.classList.remove('active');
-      }, 650);
+      }, 400);
     }
 
     async function avviaCameraCosta() {
@@ -725,8 +757,7 @@
       barcodeReaderEl.style.display = 'none';
       video.style.display = 'block';
       torchBtn.style.display = 'block';
-      snapBtn.style.display = 'block';
-      statusText.textContent = 'Inquadra pochi libri alla volta (6–8 coste) per foto';
+      aggiornaCodaUI();
 
       try {
         stream = await navigator.mediaDevices.getUserMedia({
@@ -734,17 +765,21 @@
         });
         video.srcObject = stream;
         track = stream.getVideoTracks()[0];
+        avviaLoopAutoScatto();
       } catch (e) {
-        statusText.textContent = 'Permesso fotocamera negato o non disponibile.';
+        statusText.textContent = 'Fotocamera non disponibile.';
       }
     }
 
     function stopCameraCosta() {
+      fermaLoopAutoScatto();
       if (stream) {
         stream.getTracks().forEach(t => t.stop());
         stream = null;
         track = null;
         torchOn = false;
+        torchBtn.classList.remove('on');
+        torchBtn.textContent = 'TORCIA';
       }
     }
 
@@ -752,9 +787,8 @@
       stopCameraCosta();
       video.style.display = 'none';
       torchBtn.style.display = 'none';
-      snapBtn.style.display = 'none';
       barcodeReaderEl.style.display = 'block';
-      statusText.textContent = 'Piano B: inquadra il barcode ISBN';
+      statusText.textContent = 'Barcode ISBN';
 
       html5Qr = new Html5Qrcode('barcode-reader');
       try {
@@ -766,13 +800,13 @@
             scannerModal.classList.remove('active');
             const trovato = await cercaLibroStrict(decodedText, true, false);
             if (trovato && !libri.some(l => l.titolo.toLowerCase() === trovato.titolo.toLowerCase())) {
-              libri.unshift({ id: decodedText, ...trovato, colore: '#6b152d' });
+              libri.unshift({ id: decodedText, ...trovato });
               salvaStato();
             }
           }
         );
       } catch (e) {
-        statusText.textContent = 'Errore avvio scanner barcode.';
+        statusText.textContent = 'Errore barcode.';
       }
     }
 
@@ -786,25 +820,15 @@
       }
     }
 
-    snapBtn.onclick = () => {
-      if (!video.videoWidth) return;
-      const c = document.createElement('canvas');
-      c.width = Math.min(video.videoWidth, 1600);
-      c.height = Math.round((video.videoHeight / video.videoWidth) * c.width);
-      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
-      fotoInCoda.push(c.toDataURL('image/jpeg', 0.92));
-      aggiornaCodaUI();
-      statusText.textContent = `Foto ${fotoInCoda.length} salvata in coda`;
-    };
-
     torchBtn.onclick = async () => {
       if (!track) return;
       try {
         torchOn = !torchOn;
         await track.applyConstraints({ advanced: [{ torch: torchOn }] });
-        torchBtn.textContent = torchOn ? 'Spegni Torcia' : 'Torcia';
+        torchBtn.classList.toggle('on', torchOn);
+        torchBtn.textContent = torchOn ? 'TORCIA ACCESA' : 'TORCIA';
       } catch (e) {
-        statusText.textContent = 'Torcia non supportata qui.';
+        statusText.textContent = 'Torcia non supportata.';
       }
     };
 
@@ -824,7 +848,6 @@
 
     document.getElementById('openScannerBtn').onclick = () => {
       scannerModal.classList.add('active');
-      aggiornaCodaUI();
       if (currentMode === 'costa') avviaCameraCosta();
       else avviaBarcode();
     };
