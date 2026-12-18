@@ -612,7 +612,7 @@
       object-fit: cover;
       filter: blur(18px) saturate(1.15);
       transform: scale(1.12);
-      opacity: 0.28;
+      opacity: 0.3;
       display: block;
     }
 
@@ -1042,12 +1042,29 @@
       });
     }
 
+    function normalizzaUrlCopertina(raw) {
+      if (!raw) return '';
+      return String(raw)
+        .trim()
+        .replace(/^http:\/\//i, 'https://')
+        .replace(/&edge=curl/gi, '')
+        .replace(/([?&])zoom=\d+/gi, '$1zoom=1');
+    }
+
     function candidatiCopertina(libro) {
       const list = [];
-      const raw = (libro.copertina || '').trim();
-      if (raw) list.push(raw.replace('http://', 'https://'));
-      const isbn = (libro.isbn || '').replace(/[^0-9X]/gi, '');
-      if (isbn) list.push(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`);
+      const raw = normalizzaUrlCopertina(libro.copertina);
+      if (raw) {
+        list.push(raw);
+        if (raw.includes('books.google.') && raw.includes('zoom=1')) {
+          list.push(raw.replace('zoom=1', 'zoom=0'));
+        }
+      }
+      const isbn = String(libro.isbn || '').replace(/[^0-9X]/gi, '');
+      if (isbn) {
+        list.push(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`);
+        list.push(`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg`);
+      }
       return [...new Set(list)];
     }
 
@@ -1064,41 +1081,69 @@
       return plain;
     }
 
-    async function risolviCopertinaDatabase(libro) {
-      const key = `${pulisciToken(libro.titolo)}|${pulisciToken(libro.autore)}|${libro.isbn || ''}`;
+    function persistiCopertinaLibro(libro, url) {
+      if (!url || libro.copertina === url) return;
+      libro.copertina = url;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(libri)); } catch (e) {}
+    }
+
+    async function risolviCopertinaArchivi(libro) {
+      const isbn = String(libro.isbn || '').replace(/[^0-9X]/gi, '');
+      const key = `${isbn}|${pulisciToken(libro.titolo)}|${pulisciToken(libro.autore)}`;
       if (coverCache.has(key)) return coverCache.get(key);
+
       try {
-        if (libro.isbn) {
-          const clean = String(libro.isbn).replace(/[^0-9X]/gi, '');
-          if (clean) {
-            const url = `https://covers.openlibrary.org/b/isbn/${clean}-L.jpg?default=false`;
-            const res = await fetch(url);
-            if (res.ok) {
-              const finalUrl = `https://covers.openlibrary.org/b/isbn/${clean}-L.jpg`;
-              coverCache.set(key, finalUrl);
-              return finalUrl;
+        if (isbn) {
+          const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}&maxResults=3`).catch(() => null);
+          if (gbRes?.ok) {
+            const data = await gbRes.json();
+            for (const item of data.items || []) {
+              const links = item.volumeInfo?.imageLinks || {};
+              const candidate = normalizzaUrlCopertina(links.extraLarge || links.large || links.medium || links.thumbnail || links.smallThumbnail);
+              if (candidate) {
+                coverCache.set(key, candidate);
+                return candidate;
+              }
             }
           }
         }
-        if (libro.titolo) {
-          const q = encodeURIComponent(`${libro.titolo} ${libro.autore && libro.autore !== 'Autore sconosciuto' ? libro.autore : ''}`.trim());
-          const res = await fetch(`https://openlibrary.org/search.json?q=${q}&limit=3`);
-          if (res.ok) {
-            const data = await res.json();
+
+        const qParts = [libro.titolo, libro.autore && libro.autore !== 'Autore sconosciuto' ? libro.autore : ''].filter(Boolean).join(' ').trim();
+        if (qParts) {
+          const [gbRes, olRes] = await Promise.all([
+            fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(qParts)}&maxResults=5&printType=books`).catch(() => null),
+            fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(qParts)}&limit=5`).catch(() => null)
+          ]);
+
+          if (gbRes?.ok) {
+            const data = await gbRes.json();
+            for (const item of data.items || []) {
+              const links = item.volumeInfo?.imageLinks || {};
+              const candidate = normalizzaUrlCopertina(links.extraLarge || links.large || links.medium || links.thumbnail || links.smallThumbnail);
+              if (candidate) {
+                coverCache.set(key, candidate);
+                return candidate;
+              }
+            }
+          }
+
+          if (olRes?.ok) {
+            const data = await olRes.json();
             const doc = (data.docs || []).find(d => d.cover_i);
             if (doc) {
-              const url = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
-              coverCache.set(key, url);
-              return url;
+              const candidate = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
+              coverCache.set(key, candidate);
+              return candidate;
             }
           }
         }
       } catch (e) {}
+
       coverCache.set(key, '');
       return '';
     }
 
-    function creaCopertina(libro, className = 'cover-frame') {
+    function creaCopertina(libro, className = 'cover-frame', onLoaded) {
       const frame = document.createElement('div');
       frame.className = className;
       frame.appendChild(creaQuadroRiserva(libro));
@@ -1107,34 +1152,45 @@
       const img = document.createElement('img');
       img.alt = `Copertina di ${libro.titolo || 'libro'}`;
       img.loading = 'lazy';
-      let idx = 0;
+      img.referrerPolicy = 'no-referrer';
 
-      const tryNext = async () => {
+      let idx = 0;
+      let triedArchive = false;
+
+      const handleLoad = () => {
+        if (img.naturalWidth <= 2 && img.naturalHeight <= 2) {
+          img.onerror();
+          return;
+        }
+        persistiCopertinaLibro(libro, img.currentSrc || img.src);
+        if (typeof onLoaded === 'function') onLoaded(img.currentSrc || img.src);
+      };
+
+      const handleError = async () => {
         if (idx < urls.length) {
           img.src = urls[idx++];
           return;
         }
-        const resolved = await risolviCopertinaDatabase(libro);
-        if (resolved && !libro.copertina) {
-          libro.copertina = resolved;
-          img.src = resolved;
-          return;
+        if (!triedArchive) {
+          triedArchive = true;
+          const resolved = await risolviCopertinaArchivi(libro);
+          if (resolved) {
+            img.src = resolved;
+            return;
+          }
         }
         img.remove();
       };
 
-      img.onerror = tryNext;
+      img.addEventListener('load', handleLoad);
+      img.addEventListener('error', handleError);
+
       if (urls.length > 0) {
         img.src = urls[idx++];
         frame.appendChild(img);
       } else {
-        risolviCopertinaDatabase(libro).then(resolved => {
-          if (resolved) {
-            libro.copertina = resolved;
-            img.src = resolved;
-            frame.appendChild(img);
-          }
-        });
+        frame.appendChild(img);
+        handleError();
       }
       return frame;
     }
@@ -1235,10 +1291,9 @@
     function apriDettaglio(libro) {
       const autore = libro.autore && libro.autore !== 'Autore sconosciuto' ? libro.autore : 'Autore non disponibile';
       const pagine = Number(libro.pagine) > 0 ? `${libro.pagine} pagine` : 'Pagine non disponibili';
-      const coverUrl = candidatiCopertina(libro)[0] || '';
 
       detailCard.innerHTML = `
-        <div class="detail-backdrop" id="detailBackdrop"></div>
+        <div class="detail-backdrop" id="detailBackdrop"><div class="detail-backdrop-plain"></div></div>
         <div class="detail-content">
           <div id="detailCoverHost"></div>
           <h2>${escapeHTML(libro.titolo || 'Titolo non disponibile')}</h2>
@@ -1251,17 +1306,18 @@
       `;
 
       const backdrop = document.getElementById('detailBackdrop');
-      if (coverUrl) {
+      const applyBackdrop = (url) => {
+        if (!url || !backdrop) return;
+        backdrop.innerHTML = '';
         const bgImg = document.createElement('img');
-        bgImg.src = coverUrl;
+        bgImg.src = url;
         bgImg.alt = '';
-        bgImg.onerror = () => { bgImg.remove(); backdrop.innerHTML = '<div class="detail-backdrop-plain"></div>'; };
+        bgImg.referrerPolicy = 'no-referrer';
+        bgImg.onerror = () => { backdrop.innerHTML = '<div class="detail-backdrop-plain"></div>'; };
         backdrop.appendChild(bgImg);
-      } else {
-        backdrop.innerHTML = '<div class="detail-backdrop-plain"></div>';
-      }
+      };
 
-      document.getElementById('detailCoverHost').appendChild(creaCopertina(libro, 'cover-frame detail-thumb'));
+      document.getElementById('detailCoverHost').appendChild(creaCopertina(libro, 'cover-frame detail-thumb', applyBackdrop));
       const curiosityList = document.getElementById('curiosityList');
       curiositaLibro(libro).forEach(fact => {
         const li = document.createElement('li');
@@ -1322,11 +1378,12 @@
       const data = await res.json();
       return (data.items || []).map(item => {
         const info = item.volumeInfo || {};
+        const links = info.imageLinks || {};
         return {
           titolo: info.title || '',
           autore: info.authors ? info.authors.join(', ') : 'Autore sconosciuto',
           pagine: info.pageCount || 0,
-          copertina: info.imageLinks ? (info.imageLinks.extraLarge || info.imageLinks.large || info.imageLinks.medium || info.imageLinks.thumbnail || info.imageLinks.smallThumbnail || '').replace('http://', 'https://').replace('&edge=curl', '').replace('zoom=1', 'zoom=2') : '',
+          copertina: normalizzaUrlCopertina(links.extraLarge || links.large || links.medium || links.thumbnail || links.smallThumbnail || ''),
           descrizione: info.description || '',
           categorie: info.categories || [],
           editore: info.publisher || '',
@@ -1349,7 +1406,7 @@
           titolo: book.title || clean,
           autore: book.authors ? book.authors.map(a => a.name).join(', ') : 'Autore sconosciuto',
           pagine: book.number_of_pages || 0,
-          copertina: book.cover ? (book.cover.large || book.cover.medium || book.cover.small || '') : `https://covers.openlibrary.org/b/isbn/${clean}-L.jpg`,
+          copertina: normalizzaUrlCopertina(book.cover ? (book.cover.large || book.cover.medium || book.cover.small || '') : `https://covers.openlibrary.org/b/isbn/${clean}-L.jpg`),
           descrizione: typeof book.description === 'string' ? book.description : (book.description?.value || ''),
           categorie: (book.subjects || []).slice(0, 5).map(x => typeof x === 'string' ? x : x.name),
           editore: (book.publishers || []).map(x => typeof x === 'string' ? x : x.name).join(', '),
