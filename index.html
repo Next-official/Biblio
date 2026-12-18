@@ -38,9 +38,7 @@
       box-shadow: 0 8px 14px rgba(0,0,0,0.6);
       border-bottom: 6px solid #5c3a21;
       cursor: pointer;
-      transition: transform 0.15s;
     }
-    .libro-item:active { transform: scale(0.96); }
     .libro-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .libro-fallback {
       padding: 8px;
@@ -83,7 +81,7 @@
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.92);
+      background: rgba(0,0,0,0.95);
       display: none;
       flex-direction: column;
       z-index: 50;
@@ -96,6 +94,7 @@
       justify-content: space-between;
       align-items: center;
       background: #1a1a1a;
+      z-index: 5;
     }
     .mode-switch {
       display: flex;
@@ -114,7 +113,7 @@
       cursor: pointer;
     }
     .mode-btn.active { background: #facc15; color: #111; }
-    .close-btn { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; padding: 0 6px; }
+    .close-btn { background: none; border: none; color: #fff; font-size: 26px; cursor: pointer; padding: 0 6px; }
 
     .cam-area {
       flex: 1;
@@ -126,27 +125,24 @@
       background: #000;
     }
     video { width: 100%; height: 100%; object-fit: cover; }
-    #barcode-reader { width: 100%; max-width: 400px; }
-
-    .guide-box {
+    #overlayCanvas {
       position: absolute;
-      width: 110px;
-      height: 75%;
-      border: 3px solid #facc15;
-      border-radius: 12px;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
     }
-    .guide-box.ok { border-color: #4ade80; }
+    #barcode-reader { width: 100%; max-width: 420px; }
 
     .modal-bottom {
-      padding: 16px;
+      padding: 14px 16px;
       background: #1a1a1a;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      z-index: 5;
     }
-    .status { text-align: center; font-size: 13px; color: #facc15; min-height: 18px; }
+    .status { text-align: center; font-size: 13px; color: #4ade80; min-height: 18px; }
     .controls { display: flex; gap: 10px; }
     .btn {
       flex: 1;
@@ -184,31 +180,30 @@
 
   <main>
     <div class="scaffale" id="scaffale"></div>
-    <div class="vuoto" id="vuoto">Lo scaffale è vuoto.<br>Premi "Scansiona libro" per aggiungere il primo!</div>
+    <div class="vuoto" id="vuoto">Lo scaffale è vuoto.<br>Premi "Scansiona live" e passa davanti alla libreria.</div>
   </main>
 
-  <button class="fab" id="openScannerBtn">Scansiona libro</button>
+  <button class="fab" id="openScannerBtn">Scansiona live</button>
 
   <div class="modal" id="scannerModal">
     <div class="modal-top">
       <div class="mode-switch">
-        <button class="mode-btn active" id="modeCostaBtn">Costa</button>
+        <button class="mode-btn active" id="modeCostaBtn">Costa Live</button>
         <button class="mode-btn" id="modeBarcodeBtn">Barcode</button>
       </div>
       <button class="close-btn" id="closeScannerBtn">&times;</button>
     </div>
 
     <div class="cam-area">
-      <video id="video" autoplay playsinline></video>
-      <div class="guide-box" id="guideBox"></div>
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="overlayCanvas"></canvas>
       <div id="barcode-reader" style="display:none;"></div>
     </div>
 
     <div class="modal-bottom">
-      <div class="status" id="statusText">Inquadra la costa del libro dentro il riquadro</div>
+      <div class="status" id="statusText">Avvio fotocamera...</div>
       <div class="controls">
         <button class="btn btn-secondary" id="torchBtn">Torcia</button>
-        <button class="btn btn-primary" id="captureBtn">Leggi Costa</button>
       </div>
     </div>
   </div>
@@ -217,16 +212,20 @@
     <div class="detail-card" id="detailCard"></div>
   </div>
 
-  <canvas id="canvas" style="display:none;"></canvas>
+  <canvas id="workCanvas" style="display:none;"></canvas>
 
   <script>
-    const STORAGE_KEY = 'mia_libreria_scaffale_v1';
+    const STORAGE_KEY = 'mia_libreria_scaffale_v2';
     let libri = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let stream = null;
     let track = null;
     let torchOn = false;
     let currentMode = 'costa';
     let html5Qr = null;
+    let worker = null;
+    let scanning = false;
+    let scanBusy = false;
+    let lastQueries = new Set();
 
     const scaffaleEl = document.getElementById('scaffale');
     const vuotoEl = document.getElementById('vuoto');
@@ -235,11 +234,12 @@
     const detailModal = document.getElementById('detailModal');
     const detailCard = document.getElementById('detailCard');
     const video = document.getElementById('video');
-    const canvas = document.getElementById('canvas');
-    const guideBox = document.getElementById('guideBox');
+    const overlayCanvas = document.getElementById('overlayCanvas');
+    const overlayCtx = overlayCanvas.getContext('2d');
+    const workCanvas = document.getElementById('workCanvas');
+    const workCtx = workCanvas.getContext('2d');
     const barcodeReaderEl = document.getElementById('barcode-reader');
     const statusText = document.getElementById('statusText');
-    const captureBtn = document.getElementById('captureBtn');
     const torchBtn = document.getElementById('torchBtn');
     const modeCostaBtn = document.getElementById('modeCostaBtn');
     const modeBarcodeBtn = document.getElementById('modeBarcodeBtn');
@@ -290,14 +290,157 @@
       };
     }
 
+    async function cercaGoogleBooks(query) {
+      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=1`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data.items || data.items.length === 0) return null;
+      const info = data.items[0].volumeInfo;
+      return {
+        id: info.industryIdentifiers ? info.industryIdentifiers[0].identifier : Date.now().toString(),
+        titolo: info.title || query,
+        autore: info.authors ? info.authors.join(', ') : 'Autore sconosciuto',
+        pagine: info.pageCount || 0,
+        copertina: info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail).replace('http://', 'https://') : ''
+      };
+    }
+
+    async function cercaOpenLibrary(query, isIsbn) {
+      if (isIsbn) {
+        const clean = query.replace(/[^0-9X]/gi, '');
+        const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${clean}&format=json&jscmd=data`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const book = data[`ISBN:${clean}`];
+        if (!book) return null;
+        return {
+          id: clean,
+          titolo: book.title || clean,
+          autore: book.authors ? book.authors.map(a => a.name).join(', ') : 'Autore sconosciuto',
+          pagine: book.number_of_pages || 0,
+          copertina: book.cover ? (book.cover.medium || book.cover.small || '') : `https://covers.openlibrary.org/b/isbn/${clean}-M.jpg`
+        };
+      } else {
+        const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=1`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data.docs || data.docs.length === 0) return null;
+        const doc = data.docs[0];
+        return {
+          id: doc.key || Date.now().toString(),
+          titolo: doc.title || query,
+          autore: doc.author_name ? doc.author_name.join(', ') : 'Autore sconosciuto',
+          pagine: doc.number_of_pages_median || 0,
+          copertina: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : ''
+        };
+      }
+    }
+
+    async function cercaESalvaLibro(query, isIsbn = false) {
+      const key = query.toLowerCase().trim();
+      if (!key || lastQueries.has(key)) return false;
+      lastQueries.add(key);
+
+      statusText.textContent = `Cerco: ${query}...`;
+      let trovato = null;
+      try {
+        if (isIsbn) {
+          trovato = await cercaOpenLibrary(query, true);
+          if (!trovato) trovato = await cercaGoogleBooks(`isbn:${query}`);
+        } else {
+          trovato = await cercaGoogleBooks(query);
+          if (!trovato) trovato = await cercaOpenLibrary(query, false);
+        }
+      } catch (e) {}
+
+      if (!trovato) {
+        statusText.textContent = `Non trovato: ${query}`;
+        return false;
+      }
+
+      if (!libri.some(l => l.titolo.toLowerCase() === trovato.titolo.toLowerCase())) {
+        libri.unshift(trovato);
+        salvaLibri();
+        statusText.textContent = `Aggiunto: ${trovato.titolo}`;
+      } else {
+        statusText.textContent = `Già in libreria: ${trovato.titolo}`;
+      }
+      return true;
+    }
+
+    async function initWorker() {
+      if (!worker) {
+        statusText.textContent = 'Caricamento motore riconoscimento...';
+        worker = await Tesseract.createWorker('ita+eng');
+      }
+    }
+
+    function disegnaBoxVerdi(lines, scaleX, scaleY) {
+      overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+      overlayCtx.strokeStyle = '#22c55e';
+      overlayCtx.lineWidth = 3;
+      overlayCtx.fillStyle = 'rgba(34, 197, 94, 0.15)';
+
+      lines.forEach(line => {
+        if (line.confidence < 55) return;
+        const text = line.text.replace(/[^a-zA-Z0-9À-ÿ\s]/g, '').trim();
+        if (text.length < 4) return;
+        const { x0, y0, x1, y1 } = line.bbox;
+        const x = x0 * scaleX;
+        const y = y0 * scaleY;
+        const w = (x1 - x0) * scaleX;
+        const h = (y1 - y0) * scaleY;
+        overlayCtx.fillRect(x, y, w, h);
+        overlayCtx.strokeRect(x, y, w, h);
+      });
+    }
+
+    async function loopScansioneCosta() {
+      if (!scanning || currentMode !== 'costa') return;
+      if (video.readyState === video.HAVE_ENOUGH_DATA && !scanBusy && worker) {
+        scanBusy = true;
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        overlayCanvas.width = video.clientWidth;
+        overlayCanvas.height = video.clientHeight;
+
+        const targetW = 480;
+        const targetH = Math.round((vh / vw) * targetW);
+        workCanvas.width = targetW;
+        workCanvas.height = targetH;
+        workCtx.drawImage(video, 0, 0, targetW, targetH);
+
+        try {
+          const { data } = await worker.recognize(workCanvas);
+          const scaleX = overlayCanvas.width / targetW;
+          const scaleY = overlayCanvas.height / targetH;
+          disegnaBoxVerdi(data.lines || [], scaleX, scaleY);
+
+          const candidati = (data.lines || [])
+            .filter(l => l.confidence >= 62)
+            .map(l => l.text.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ').replace(/\s+/g, ' ').trim())
+            .filter(t => t.length >= 5);
+
+          if (candidati.length > 0) {
+            const migliore = candidati.sort((a, b) => b.length - a.length)[0];
+            cercaESalvaLibro(migliore, false);
+          }
+        } catch (e) {}
+        scanBusy = false;
+      }
+      if (scanning && currentMode === 'costa') {
+        setTimeout(loopScansioneCosta, 900);
+      }
+    }
+
     async function avviaCameraCosta() {
-      stopBarcode();
+      await stopBarcode();
       barcodeReaderEl.style.display = 'none';
       video.style.display = 'block';
-      guideBox.style.display = 'block';
-      captureBtn.style.display = 'block';
+      overlayCanvas.style.display = 'block';
       torchBtn.style.display = 'block';
-      statusText.textContent = 'Inquadra la costa del libro dentro il riquadro';
+      scanning = true;
+      lastQueries.clear();
 
       try {
         stream = await navigator.mediaDevices.getUserMedia({
@@ -305,12 +448,17 @@
         });
         video.srcObject = stream;
         track = stream.getVideoTracks()[0];
+        await initWorker();
+        statusText.textContent = 'Passa lentamente davanti alle coste...';
+        loopScansioneCosta();
       } catch (e) {
         statusText.textContent = 'Permesso fotocamera negato o non disponibile.';
       }
     }
 
     function stopCameraCosta() {
+      scanning = false;
+      overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
       if (stream) {
         stream.getTracks().forEach(t => t.stop());
         stream = null;
@@ -322,21 +470,27 @@
     async function avviaBarcode() {
       stopCameraCosta();
       video.style.display = 'none';
-      guideBox.style.display = 'none';
-      captureBtn.style.display = 'none';
+      overlayCanvas.style.display = 'none';
       torchBtn.style.display = 'none';
       barcodeReaderEl.style.display = 'block';
       statusText.textContent = 'Inquadra il codice a barre (ISBN)';
+      lastQueries.clear();
 
       html5Qr = new Html5Qrcode('barcode-reader');
       try {
         await html5Qr.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 250, height: 120 } },
+          {
+            fps: 10,
+            qrbox: { width: 260, height: 140 },
+            formatsToSupport: [
+              Html5QrcodeSupportedFormats.EAN_13,
+              Html5QrcodeSupportedFormats.EAN_8,
+              Html5QrcodeSupportedFormats.UPC_A
+            ]
+          },
           async (decodedText) => {
-            await stopBarcode();
-            statusText.textContent = `ISBN trovato: ${decodedText}. Cerco copertina...`;
-            await cercaLibro(`isbn:${decodedText}`);
+            await cercaESalvaLibro(decodedText, true);
           }
         );
       } catch (e) {
@@ -353,57 +507,6 @@
         html5Qr = null;
       }
     }
-
-    async function cercaLibro(query) {
-      statusText.textContent = 'Cerco libro e copertina sul web...';
-      try {
-        const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=1`);
-        const data = await res.json();
-        if (!data.items || data.items.length === 0) {
-          statusText.textContent = 'Libro non trovato. Riprova o usa il Barcode.';
-          guideBox.classList.remove('ok');
-          return;
-        }
-        const info = data.items[0].volumeInfo;
-        const nuovo = {
-          id: Date.now().toString(),
-          titolo: info.title || query,
-          autore: info.authors ? info.authors.join(', ') : 'Autore sconosciuto',
-          pagine: info.pageCount || 0,
-          copertina: info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail).replace('http://', 'https://') : ''
-        };
-        guideBox.classList.add('ok');
-        libri.unshift(nuovo);
-        salvaLibri();
-        statusText.textContent = `Aggiunto: ${nuovo.titolo}!`;
-        setTimeout(() => {
-          chiudiScanner();
-        }, 900);
-      } catch (e) {
-        statusText.textContent = 'Errore di connessione durante la ricerca.';
-      }
-    }
-
-    captureBtn.onclick = async () => {
-      if (!video.videoWidth) return;
-      statusText.textContent = 'Lettura testo dalla costa...';
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      try {
-        const result = await Tesseract.recognize(canvas, 'ita+eng');
-        const testo = result.data.text.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ').replace(/\s+/g, ' ').trim();
-        if (testo.length < 3) {
-          statusText.textContent = 'Non leggo bene la costa. Prova con la Torcia o usa Barcode.';
-          return;
-        }
-        await cercaLibro(testo.slice(0, 60));
-      } catch (e) {
-        statusText.textContent = 'Errore lettura immagine.';
-      }
-    };
 
     torchBtn.onclick = async () => {
       if (!track) return;
@@ -433,7 +536,6 @@
     function chiudiScanner() {
       stopCameraCosta();
       stopBarcode();
-      guideBox.classList.remove('ok');
       scannerModal.classList.remove('active');
     }
 
