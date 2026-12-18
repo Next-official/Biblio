@@ -64,43 +64,20 @@
       letter-spacing: -0.02em;
     }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .stats, .utility-pill {
+    .stats {
       font-size: 12px;
       font-weight: 600;
       color: var(--primary);
       background: color-mix(in srgb, var(--primary) 9%, #ffffff);
       border: 1px solid color-mix(in srgb, var(--primary) 20%, #ffffff);
-      padding: 6px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .stats { cursor: default; }
-
-    .review-pill {
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 999px;
       padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      border-radius: 999px;
       white-space: nowrap;
     }
 
     main {
       flex: 1;
-      padding: 18px 16px 104px;
+      padding: 18px 16px 116px;
       overflow-y: auto;
     }
 
@@ -146,25 +123,125 @@
       line-height: 1.55;
     }
 
-    .fab {
+    .bottom-nav {
       position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--primary);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 15px 30px;
-      border-radius: 999px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      z-index: 15;
-      box-shadow: var(--shadow-soft);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      height: 74px;
+      padding: 0 8px env(safe-area-inset-bottom, 0px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      box-shadow: 0 -8px 24px rgba(49, 30, 35, 0.07);
     }
 
-    .fab:hover, .review-pill:hover, .btn-primary:hover, .search-action:hover {
+    .nav-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 9px;
+      right: calc(50% - 20px);
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .nav-center-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      padding-bottom: 6px;
+      position: relative;
+    }
+
+    .nav-scan-btn {
+      position: relative;
+      top: -16px;
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      border: 4px solid var(--surface);
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 22px color-mix(in srgb, var(--primary) 36%, transparent);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .nav-scan-btn:hover {
       background: var(--primary-strong);
+      transform: translateY(-2px);
+    }
+
+    .nav-scan-btn:active {
+      transform: scale(0.95);
+    }
+
+    .nav-scan-btn svg {
+      width: 26px;
+      height: 26px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-center-label {
+      position: relative;
+      top: -11px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
     }
 
     .toast {
@@ -674,21 +751,16 @@
     }
 
     @media (max-width: 560px) {
-      header { padding: 12px 10px; }
+      header { padding: 12px 14px; }
       header h1 { font-size: 18px; }
-      .utility-pill, .stats, .review-pill { padding: 5px 8px; font-size: 11px; }
+      .stats { padding: 5px 10px; font-size: 11px; }
     }
   </style>
 </head>
 <body>
   <header>
     <h1>La Mia Libreria</h1>
-    <div class="header-right">
-      <button class="utility-pill" id="openSearchBtn">Cerca</button>
-      <button class="utility-pill" id="openSettingsBtn" aria-label="Impostazioni">⚙</button>
-      <button class="review-pill" id="openReviewBtn">Da controllare (0)</button>
-      <div class="stats" id="stats">0 libri · 0 pag.</div>
-    </div>
+    <div class="stats" id="stats">0 libri · 0 pag.</div>
   </header>
 
   <div class="toast" id="toast"></div>
@@ -698,7 +770,31 @@
     <div class="vuoto" id="vuoto">Scorri le coste: l'app scatta da sola finché vede novità.</div>
   </main>
 
-  <button class="fab" id="openScannerBtn">Avvia auto-scatto</button>
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button type="button" class="nav-btn active" id="navLibraryBtn">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+      <span>Libreria</span>
+    </button>
+    <button type="button" class="nav-btn" id="openSearchBtn">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path></svg>
+      <span>Cerca</span>
+    </button>
+    <div class="nav-center-wrap">
+      <button type="button" class="nav-scan-btn" id="openScannerBtn" aria-label="Avvia auto-scatto">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+      </button>
+      <span class="nav-center-label">Scatta</span>
+    </div>
+    <button type="button" class="nav-btn" id="openReviewBtn">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+      <span>Revisione</span>
+      <span class="nav-badge" id="reviewBadge">0</span>
+    </button>
+    <button type="button" class="nav-btn" id="openSettingsBtn">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <span>Opzioni</span>
+    </button>
+  </nav>
 
   <div class="modal" id="scannerModal">
     <div class="modal-top">
@@ -936,7 +1032,11 @@
     const vuotoEl = document.getElementById('vuoto');
     const statsEl = document.getElementById('stats');
     const toastEl = document.getElementById('toast');
+    const navLibraryBtn = document.getElementById('navLibraryBtn');
+    const openSearchBtn = document.getElementById('openSearchBtn');
     const openReviewBtn = document.getElementById('openReviewBtn');
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const reviewBadge = document.getElementById('reviewBadge');
     const reviewModal = document.getElementById('reviewModal');
     const reviewList = document.getElementById('reviewList');
     const scannerModal = document.getElementById('scannerModal');
@@ -972,6 +1072,12 @@
     const modeBarcodeBtn = document.getElementById('modeBarcodeBtn');
     const loaderPct = document.getElementById('loaderPct');
     const loaderPhoto = document.getElementById('loaderPhoto');
+
+    function aggiornaNavAttiva(activeId) {
+      [navLibraryBtn, openSearchBtn, openReviewBtn, openSettingsBtn].forEach(btn => {
+        btn.classList.toggle('active', btn.id === activeId);
+      });
+    }
 
     function hexToRgb(hex) {
       const n = parseInt(hex.slice(1), 16);
@@ -1262,7 +1368,7 @@
     }
 
     function renderLibreria() {
-      openReviewBtn.textContent = `Da controllare (${daControllare.length})`;
+      reviewBadge.textContent = String(daControllare.length);
       scaffaleEl.innerHTML = '';
       scaffaleEl.classList.toggle('compact', impostazioni.density === 'compact');
       if (libri.length === 0) {
@@ -1680,6 +1786,7 @@
           async (decodedText) => {
             await stopBarcode();
             scannerModal.classList.remove('active');
+            aggiornaNavAttiva('navLibraryBtn');
             const trovato = await cercaLibroProfonda(decodedText, true, false);
             if (trovato && !giaPresenteInLibreria(trovato)) {
               latestAddedId = decodedText;
@@ -1815,7 +1922,14 @@
     modeCostaBtn.onclick = () => { currentMode = 'costa'; modeCostaBtn.classList.add('active'); modeBarcodeBtn.classList.remove('active'); avviaCameraCosta(); };
     modeBarcodeBtn.onclick = () => { currentMode = 'barcode'; modeBarcodeBtn.classList.add('active'); modeCostaBtn.classList.remove('active'); avviaBarcode(); };
 
-    document.getElementById('openScannerBtn').onclick = () => {
+    navLibraryBtn.onclick = () => {
+      searchModal.classList.remove('active');
+      reviewModal.classList.remove('active');
+      settingsModal.classList.remove('active');
+      aggiornaNavAttiva('navLibraryBtn');
+    };
+
+    openScannerBtn.onclick = () => {
       scannerModal.classList.add('active');
       if (currentMode === 'costa') avviaCameraCosta(); else avviaBarcode();
     };
@@ -1823,13 +1937,33 @@
       stopCameraCosta();
       await stopBarcode();
       scannerModal.classList.remove('active');
+      aggiornaNavAttiva('navLibraryBtn');
       if (currentMode === 'costa' && fotoInCoda.length > 0) analizzaFotoInCoda();
     };
 
-    openReviewBtn.onclick = () => { renderReview(); reviewModal.classList.add('active'); };
-    document.getElementById('closeReviewBtn').onclick = () => reviewModal.classList.remove('active');
-    document.getElementById('openSearchBtn').onclick = () => { searchModal.classList.add('active'); searchInput.focus(); };
-    document.getElementById('closeSearchBtn').onclick = () => searchModal.classList.remove('active');
+    openReviewBtn.onclick = () => {
+      searchModal.classList.remove('active');
+      settingsModal.classList.remove('active');
+      renderReview();
+      reviewModal.classList.add('active');
+      aggiornaNavAttiva('openReviewBtn');
+    };
+    document.getElementById('closeReviewBtn').onclick = () => {
+      reviewModal.classList.remove('active');
+      aggiornaNavAttiva('navLibraryBtn');
+    };
+
+    openSearchBtn.onclick = () => {
+      reviewModal.classList.remove('active');
+      settingsModal.classList.remove('active');
+      searchModal.classList.add('active');
+      aggiornaNavAttiva('openSearchBtn');
+      searchInput.focus();
+    };
+    document.getElementById('closeSearchBtn').onclick = () => {
+      searchModal.classList.remove('active');
+      aggiornaNavAttiva('navLibraryBtn');
+    };
     document.getElementById('bookSearchBtn').onclick = eseguiRicercaManuale;
     searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') eseguiRicercaManuale(); });
 
@@ -1840,7 +1974,9 @@
       };
     });
 
-    document.getElementById('openSettingsBtn').onclick = () => {
+    openSettingsBtn.onclick = () => {
+      searchModal.classList.remove('active');
+      reviewModal.classList.remove('active');
       selectedColor = impostazioni.accentColor;
       aggiornaPaletteUI();
       waveSpeedSelect.value = String(impostazioni.waveSpeed);
@@ -1852,8 +1988,12 @@
       notificationsToggle.checked = impostazioni.browserNotifications;
       aggiornaRiepilogoDati();
       settingsModal.classList.add('active');
+      aggiornaNavAttiva('openSettingsBtn');
     };
-    document.getElementById('closeSettingsBtn').onclick = () => settingsModal.classList.remove('active');
+    document.getElementById('closeSettingsBtn').onclick = () => {
+      settingsModal.classList.remove('active');
+      aggiornaNavAttiva('navLibraryBtn');
+    };
     document.getElementById('saveSettingsBtn').onclick = async () => {
       const oldLang = impostazioni.language;
       impostazioni.accentColor = selectedColor;
@@ -1874,6 +2014,7 @@
         workerLanguage = null;
       }
       settingsModal.classList.remove('active');
+      aggiornaNavAttiva('navLibraryBtn');
       mostraToast('Preferenze salvate.');
     };
 
