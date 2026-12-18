@@ -118,7 +118,7 @@
 
     .libro-item {
       position: relative;
-      background: var(--surface);
+      background: var(--primary);
       border-radius: 14px;
       overflow: hidden;
       aspect-ratio: 2 / 3;
@@ -468,16 +468,13 @@
       background: var(--page);
     }
 
-    .review-card, .search-result, .detail-card {
+    .review-card, .search-result {
       background: var(--surface);
       color: var(--ink);
       border-radius: 18px;
       border: 1px solid var(--border);
       padding: 14px;
       box-shadow: var(--shadow-soft);
-    }
-
-    .review-card, .search-result {
       display: flex;
       gap: 12px;
       align-items: center;
@@ -527,24 +524,122 @@
     .search-action { padding: 0 16px; border-radius: 12px; font-weight: 700; cursor: pointer; border: none; }
     .search-status { color: var(--primary); font-size: 13px; min-height: 20px; }
     .search-results { display: flex; flex-direction: column; gap: 12px; }
-    .search-result .cover-frame { width: 68px; min-width: 68px; height: 96px; margin: 0; }
+    .search-result .cover-frame { width: 68px; min-width: 68px; height: 96px; margin: 0; border-radius: 10px; }
     .search-result-title { color: var(--primary); font-weight: 700; font-size: 15px; }
     .search-result-meta { color: var(--muted); font-size: 12px; }
 
-    .library-cover { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; margin: 0; box-shadow: none; }
-    .cover-frame { position: relative; overflow: hidden; width: 168px; height: 244px; margin: 0 auto 16px; border-radius: 14px; background: #f0e5e8; box-shadow: 0 10px 24px rgba(30, 8, 15, 0.14); flex-shrink: 0; }
-    .cover-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cover-fallback { width: 100%; height: 100%; padding: 12px 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #ffffff; background: linear-gradient(145deg, var(--cover-tone), #28121c); border: 4px solid rgba(255, 255, 255, 0.24); }
-    .cover-fallback .cover-mark { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.82; margin-bottom: 10px; }
-    .cover-fallback .cover-title { font-size: clamp(11px, 3vw, 15px); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
-    .cover-fallback .cover-author { font-size: 9px; margin-top: 10px; opacity: 0.9; }
+    .cover-frame {
+      position: relative;
+      overflow: hidden;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
 
-    .detail-card { margin: auto; width: 90%; max-width: 350px; max-height: 90vh; overflow-y: auto; padding: 22px; text-align: center; border-radius: 24px; }
+    .cover-frame img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-plain {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--primary);
+      color: #ffffff;
+      gap: 4px;
+    }
+
+    .cover-plain-title {
+      font-weight: 700;
+      font-size: clamp(11px, 2.8vw, 15px);
+      line-height: 1.15;
+      color: #ffffff;
+      overflow-wrap: anywhere;
+    }
+
+    .cover-plain-author {
+      font-weight: 400;
+      font-size: clamp(9px, 2.2vw, 12px);
+      line-height: 1.2;
+      color: #ffffff;
+      opacity: 0.94;
+      overflow-wrap: anywhere;
+    }
+
+    .library-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .detail-card {
+      position: relative;
+      overflow: hidden;
+      margin: auto;
+      width: 92%;
+      max-width: 370px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      text-align: center;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .detail-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .detail-backdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(18px) saturate(1.15);
+      transform: scale(1.12);
+      opacity: 0.28;
+      display: block;
+    }
+
+    .detail-backdrop-plain {
+      width: 100%;
+      height: 100%;
+      background: color-mix(in srgb, var(--primary) 12%, #ffffff);
+    }
+
+    .detail-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .detail-thumb {
+      width: 162px;
+      height: 236px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(30, 8, 15, 0.16);
+    }
+
     .detail-card h2 { font-size: 21px; margin-bottom: 6px; color: var(--primary); }
-    .detail-meta { color: var(--muted); font-size: 14px; margin-bottom: 16px; line-height: 1.5; }
-    .detail-curiosity { display: none; text-align: left; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin: 10px 0; }
+    .detail-meta { color: var(--ink); font-size: 14px; margin-bottom: 16px; line-height: 1.5; }
+    .detail-curiosity { display: none; text-align: left; background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin: 10px 0; }
     .detail-curiosity.open { display: block; }
-    .detail-curiosity ul { padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .detail-curiosity ul { padding-left: 18px; color: var(--ink); font-size: 13px; line-height: 1.5; }
     .detail-curiosity li { margin-bottom: 6px; }
 
     .settings-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: 0 4px 15px rgba(49, 30, 35, 0.035); }
@@ -835,6 +930,7 @@
     let latestAddedId = null;
     let selectedColor = impostazioni.accentColor;
     const apiCache = new Map();
+    const coverCache = new Map();
 
     const scaffaleEl = document.getElementById('scaffale');
     const vuotoEl = document.getElementById('vuoto');
@@ -946,39 +1042,99 @@
       });
     }
 
-    function coloreCopertina(titolo = '') {
-      let h = 0;
-      for (const ch of titolo) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-      return ['#6b263d', '#496477', '#65704f', '#98724d', '#695b7d', '#9a626c'][h % 6];
+    function candidatiCopertina(libro) {
+      const list = [];
+      const raw = (libro.copertina || '').trim();
+      if (raw) list.push(raw.replace('http://', 'https://'));
+      const isbn = (libro.isbn || '').replace(/[^0-9X]/gi, '');
+      if (isbn) list.push(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`);
+      return [...new Set(list)];
     }
 
-    function urlCopertinaValida(libro) {
-      const raw = (libro.copertina || '').trim();
-      if (raw) return raw.replace('http://', 'https://');
-      const isbn = (libro.isbn || '').replace(/[^0-9X]/gi, '');
-      if (isbn) return `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`;
+    function creaQuadroRiserva(libro) {
+      const plain = document.createElement('div');
+      plain.className = 'cover-plain';
+      const title = document.createElement('div');
+      title.className = 'cover-plain-title';
+      title.textContent = libro.titolo || 'Senza titolo';
+      const author = document.createElement('div');
+      author.className = 'cover-plain-author';
+      author.textContent = libro.autore && libro.autore !== 'Autore sconosciuto' ? libro.autore : '';
+      plain.append(title, author);
+      return plain;
+    }
+
+    async function risolviCopertinaDatabase(libro) {
+      const key = `${pulisciToken(libro.titolo)}|${pulisciToken(libro.autore)}|${libro.isbn || ''}`;
+      if (coverCache.has(key)) return coverCache.get(key);
+      try {
+        if (libro.isbn) {
+          const clean = String(libro.isbn).replace(/[^0-9X]/gi, '');
+          if (clean) {
+            const url = `https://covers.openlibrary.org/b/isbn/${clean}-L.jpg?default=false`;
+            const res = await fetch(url);
+            if (res.ok) {
+              const finalUrl = `https://covers.openlibrary.org/b/isbn/${clean}-L.jpg`;
+              coverCache.set(key, finalUrl);
+              return finalUrl;
+            }
+          }
+        }
+        if (libro.titolo) {
+          const q = encodeURIComponent(`${libro.titolo} ${libro.autore && libro.autore !== 'Autore sconosciuto' ? libro.autore : ''}`.trim());
+          const res = await fetch(`https://openlibrary.org/search.json?q=${q}&limit=3`);
+          if (res.ok) {
+            const data = await res.json();
+            const doc = (data.docs || []).find(d => d.cover_i);
+            if (doc) {
+              const url = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
+              coverCache.set(key, url);
+              return url;
+            }
+          }
+        }
+      } catch (e) {}
+      coverCache.set(key, '');
       return '';
     }
 
     function creaCopertina(libro, className = 'cover-frame') {
       const frame = document.createElement('div');
       frame.className = className;
-      const fallback = document.createElement('div');
-      fallback.className = 'cover-fallback';
-      fallback.style.setProperty('--cover-tone', coloreCopertina(libro.titolo || 'Libro'));
-      fallback.innerHTML = `<span class="cover-mark">La mia libreria</span><span class="cover-title"></span><span class="cover-author"></span>`;
-      fallback.querySelector('.cover-title').textContent = libro.titolo || 'Titolo non disponibile';
-      fallback.querySelector('.cover-author').textContent = libro.autore && libro.autore !== 'Autore sconosciuto' ? libro.autore : '';
-      frame.appendChild(fallback);
+      frame.appendChild(creaQuadroRiserva(libro));
 
-      const src = urlCopertinaValida(libro);
-      if (src) {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = `Copertina di ${libro.titolo || 'libro'}`;
-        img.loading = 'lazy';
-        img.onerror = () => img.remove();
+      const urls = candidatiCopertina(libro);
+      const img = document.createElement('img');
+      img.alt = `Copertina di ${libro.titolo || 'libro'}`;
+      img.loading = 'lazy';
+      let idx = 0;
+
+      const tryNext = async () => {
+        if (idx < urls.length) {
+          img.src = urls[idx++];
+          return;
+        }
+        const resolved = await risolviCopertinaDatabase(libro);
+        if (resolved && !libro.copertina) {
+          libro.copertina = resolved;
+          img.src = resolved;
+          return;
+        }
+        img.remove();
+      };
+
+      img.onerror = tryNext;
+      if (urls.length > 0) {
+        img.src = urls[idx++];
         frame.appendChild(img);
+      } else {
+        risolviCopertinaDatabase(libro).then(resolved => {
+          if (resolved) {
+            libro.copertina = resolved;
+            img.src = resolved;
+            frame.appendChild(img);
+          }
+        });
       }
       return frame;
     }
@@ -1079,16 +1235,33 @@
     function apriDettaglio(libro) {
       const autore = libro.autore && libro.autore !== 'Autore sconosciuto' ? libro.autore : 'Autore non disponibile';
       const pagine = Number(libro.pagine) > 0 ? `${libro.pagine} pagine` : 'Pagine non disponibili';
+      const coverUrl = candidatiCopertina(libro)[0] || '';
+
       detailCard.innerHTML = `
-        <div id="detailCoverHost"></div>
-        <h2>${escapeHTML(libro.titolo || 'Titolo non disponibile')}</h2>
-        <p class="detail-meta">${escapeHTML(autore)} · ${escapeHTML(pagine)}</p>
-        <button class="btn btn-primary" style="width:100%;" id="curiosityBtn">Curiosità</button>
-        <div class="detail-curiosity" id="curiosityPanel"><ul id="curiosityList"></ul></div>
-        <button class="btn btn-secondary" style="width:100%;margin-top:8px;" id="closeDetailBtn">Chiudi</button>
-        <button class="btn btn-danger" id="deleteBookBtn">Rimuovi</button>
+        <div class="detail-backdrop" id="detailBackdrop"></div>
+        <div class="detail-content">
+          <div id="detailCoverHost"></div>
+          <h2>${escapeHTML(libro.titolo || 'Titolo non disponibile')}</h2>
+          <p class="detail-meta">${escapeHTML(autore)} · ${escapeHTML(pagine)}</p>
+          <button class="btn btn-primary" style="width:100%;" id="curiosityBtn">Curiosità</button>
+          <div class="detail-curiosity" id="curiosityPanel"><ul id="curiosityList"></ul></div>
+          <button class="btn btn-secondary" style="width:100%;margin-top:8px;" id="closeDetailBtn">Chiudi</button>
+          <button class="btn btn-danger" id="deleteBookBtn">Rimuovi</button>
+        </div>
       `;
-      document.getElementById('detailCoverHost').appendChild(creaCopertina(libro));
+
+      const backdrop = document.getElementById('detailBackdrop');
+      if (coverUrl) {
+        const bgImg = document.createElement('img');
+        bgImg.src = coverUrl;
+        bgImg.alt = '';
+        bgImg.onerror = () => { bgImg.remove(); backdrop.innerHTML = '<div class="detail-backdrop-plain"></div>'; };
+        backdrop.appendChild(bgImg);
+      } else {
+        backdrop.innerHTML = '<div class="detail-backdrop-plain"></div>';
+      }
+
+      document.getElementById('detailCoverHost').appendChild(creaCopertina(libro, 'cover-frame detail-thumb'));
       const curiosityList = document.getElementById('curiosityList');
       curiositaLibro(libro).forEach(fact => {
         const li = document.createElement('li');
