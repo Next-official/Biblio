@@ -20,9 +20,22 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 2px solid #ffffff26;
+      gap: 10px;
     }
-    header h1 { font-size: 22px; font-weight: 700; color: #ffffff; }
-    .stats { font-size: 13px; color: #f6e7eb; background: #6b152d; padding: 5px 11px; border-radius: 999px; }
+    header h1 { font-size: 21px; font-weight: 700; color: #ffffff; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .stats { font-size: 13px; color: #f6e7eb; background: #6b152d; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+    .review-pill {
+      background: #ffffff;
+      color: #4a0e1f;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
     main { flex: 1; padding: 18px 16px 96px; overflow-y: auto; }
 
@@ -105,6 +118,7 @@
       background: #4a0e1f;
       border-bottom: 1px solid #ffffff26;
       z-index: 5;
+      gap: 8px;
     }
     .mode-switch {
       display: flex;
@@ -238,6 +252,36 @@
     .palette-row { display: flex; gap: 8px; justify-content: center; min-height: 26px; }
     .palette-chip { width: 26px; height: 26px; border-radius: 8px; border: 2px solid #ffffff; }
 
+    .review-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .review-card {
+      background: #ffffff;
+      color: #2a0711;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .review-card img { width: 64px; height: 84px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+    .review-body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .review-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 2px solid #4a0e1f40;
+      font-size: 14px;
+      color: #2a0711;
+    }
+    .review-actions { display: flex; gap: 8px; }
+    .btn-mini { padding: 8px 12px; border: none; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
     .detail-card {
       margin: auto;
       width: 88%;
@@ -258,12 +302,15 @@
 
   <header>
     <h1>La Mia Libreria</h1>
-    <div class="stats" id="stats">0 libri · 0 pag.</div>
+    <div class="header-right">
+      <button class="review-pill" id="openReviewBtn">Da controllare (0)</button>
+      <div class="stats" id="stats">0 libri · 0 pag.</div>
+    </div>
   </header>
 
   <main>
     <div class="scaffale" id="scaffale"></div>
-    <div class="vuoto" id="vuoto">Lo scaffale è vuoto.<br>Apri la fotocamera, scatta le coste e chiudi per analizzarle.</div>
+    <div class="vuoto" id="vuoto">Lo scaffale è vuoto.<br>Scatta le coste (meglio 6–8 libri per foto) e chiudi per analizzarle.</div>
   </main>
 
   <button class="fab" id="openScannerBtn">Scatta coste</button>
@@ -284,7 +331,7 @@
     </div>
 
     <div class="modal-bottom">
-      <div class="status" id="statusText">Scatta una o più foto alle coste, poi premi Chiudi &amp; Analizza</div>
+      <div class="status" id="statusText">Scatta foto nitide alle coste, poi premi Chiudi &amp; Analizza</div>
       <div class="controls">
         <button class="btn btn-secondary" id="torchBtn">Torcia</button>
         <button class="btn btn-primary" id="snapBtn">Salva Foto (0)</button>
@@ -301,9 +348,17 @@
         <div class="page-flip"></div>
       </div>
       <div class="loader-title" id="loaderTitle">Analisi pagine in corso...</div>
-      <div class="loader-sub" id="loaderSub">Controllo colori e titoli</div>
+      <div class="loader-sub" id="loaderSub">Taglio strisce, colori e titoli</div>
       <div class="palette-row" id="paletteRow"></div>
     </div>
+  </div>
+
+  <div class="modal" id="reviewModal">
+    <div class="modal-top">
+      <strong style="font-size:17px;">Coste da controllare</strong>
+      <button class="close-btn" id="closeReviewBtn">Chiudi</button>
+    </div>
+    <div class="review-list" id="reviewList"></div>
   </div>
 
   <div class="modal" id="detailModal">
@@ -313,8 +368,10 @@
   <canvas id="workCanvas" style="display:none;"></canvas>
 
   <script>
-    const STORAGE_KEY = 'mia_libreria_borgogna_v2';
+    const STORAGE_KEY = 'mia_libreria_borgogna_v3';
+    const REVIEW_KEY = 'mia_libreria_review_v3';
     let libri = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let daControllare = JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
     let fotoInCoda = [];
     let stream = null;
     let track = null;
@@ -326,6 +383,9 @@
     const scaffaleEl = document.getElementById('scaffale');
     const vuotoEl = document.getElementById('vuoto');
     const statsEl = document.getElementById('stats');
+    const openReviewBtn = document.getElementById('openReviewBtn');
+    const reviewModal = document.getElementById('reviewModal');
+    const reviewList = document.getElementById('reviewList');
     const scannerModal = document.getElementById('scannerModal');
     const analyzeModal = document.getElementById('analyzeModal');
     const detailModal = document.getElementById('detailModal');
@@ -344,12 +404,14 @@
     const loaderSub = document.getElementById('loaderSub');
     const paletteRow = document.getElementById('paletteRow');
 
-    function salvaLibri() {
+    function salvaStato() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(libri));
+      localStorage.setItem(REVIEW_KEY, JSON.stringify(daControllare));
       renderLibreria();
     }
 
     function renderLibreria() {
+      openReviewBtn.textContent = `Da controllare (${daControllare.length})`;
       scaffaleEl.innerHTML = '';
       if (libri.length === 0) {
         vuotoEl.style.display = 'block';
@@ -386,9 +448,51 @@
       document.getElementById('closeDetailBtn').onclick = () => detailModal.classList.remove('active');
       document.getElementById('deleteBookBtn').onclick = () => {
         libri = libri.filter(l => l.id !== libro.id);
-        salvaLibri();
+        salvaStato();
         detailModal.classList.remove('active');
       };
+    }
+
+    function renderReview() {
+      reviewList.innerHTML = '';
+      if (daControllare.length === 0) {
+        reviewList.innerHTML = '<div class="vuoto" style="margin-top:40px;">Nessuna costa in sospeso.</div>';
+        return;
+      }
+      daControllare.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'review-card';
+        card.innerHTML = `
+          <img src="${item.thumb}" alt="Costa">
+          <div class="review-body">
+            <input class="review-input" id="revInput-${idx}" value="${item.suggerimento || ''}" placeholder="Scrivi titolo o ISBN">
+            <div class="review-actions">
+              <button class="btn-mini btn-primary" style="border:1px solid #4a0e1f;" id="revSave-${idx}">Cerca &amp; Aggiungi</button>
+              <button class="btn-mini" style="background:#7c2238;color:#fff;" id="revSkip-${idx}">Scarta</button>
+            </div>
+          </div>
+        `;
+        reviewList.appendChild(card);
+
+        document.getElementById(`revSave-${idx}`).onclick = async () => {
+          const q = document.getElementById(`revInput-${idx}`).value.trim();
+          if (!q) return;
+          const isIsbn = /^[0-9X-]{10,17}$/i.test(q);
+          const found = await cercaLibroStrict(q, isIsbn, true);
+          if (found && !libri.some(l => l.titolo.toLowerCase() === found.titolo.toLowerCase())) {
+            libri.unshift({ id: `${Date.now()}-${idx}`, ...found, colore: item.colore || '#6b152d' });
+          }
+          daControllare.splice(idx, 1);
+          salvaStato();
+          renderReview();
+        };
+
+        document.getElementById(`revSkip-${idx}`).onclick = () => {
+          daControllare.splice(idx, 1);
+          salvaStato();
+          renderReview();
+        };
+      });
     }
 
     function aggiornaCodaUI() {
@@ -402,59 +506,56 @@
       queueStrip.innerHTML = fotoInCoda.map(src => `<img class="queue-thumb" src="${src}">`).join('');
     }
 
-    function estraiColoriDominanti(dataUrl) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          c.width = 48;
-          c.height = 48;
-          const ctx = c.getContext('2d');
-          ctx.drawImage(img, 0, 0, 48, 48);
-          const pixels = ctx.getImageData(0, 0, 48, 48).data;
-          const buckets = new Map();
+    function estraiColoriDominanti(imgOrCanvas) {
+      const c = document.createElement('canvas');
+      c.width = 48;
+      c.height = 48;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(imgOrCanvas, 0, 0, 48, 48);
+      const pixels = ctx.getImageData(0, 0, 48, 48).data;
+      const buckets = new Map();
 
-          for (let i = 0; i < pixels.length; i += 16) {
-            const r = Math.round(pixels[i] / 48) * 48;
-            const g = Math.round(pixels[i + 1] / 48) * 48;
-            const b = Math.round(pixels[i + 2] / 48) * 48;
-            const key = `${Math.min(255, r)},${Math.min(255, g)},${Math.min(255, b)}`;
-            buckets.set(key, (buckets.get(key) || 0) + 1);
-          }
+      for (let i = 0; i < pixels.length; i += 16) {
+        const r = Math.round(pixels[i] / 48) * 48;
+        const g = Math.round(pixels[i + 1] / 48) * 48;
+        const b = Math.round(pixels[i + 2] / 48) * 48;
+        const key = `${Math.min(255, r)},${Math.min(255, g)},${Math.min(255, b)}`;
+        buckets.set(key, (buckets.get(key) || 0) + 1);
+      }
 
-          const top = [...buckets.entries()]
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 4)
-            .map(([rgb]) => `rgb(${rgb})`);
-          resolve(top);
-        };
-        img.src = dataUrl;
-      });
+      return [...buckets.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4)
+        .map(([rgb]) => `rgb(${rgb})`);
     }
 
     function pulisciTesto(raw) {
-      return raw
+      const clean = raw
         .replace(/[^a-zA-Z0-9À-ÿ\s']/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+      const parole = clean.split(' ').filter(p => p.length >= 3);
+      if (parole.length < 2) return '';
+      return parole.slice(0, 6).join(' ');
     }
 
-    function risultatoCoerente(query, titolo, autore) {
-      const parole = query.toLowerCase().split(/\s+/).filter(p => p.length >= 4);
-      if (parole.length === 0) return false;
+    function matchForte(query, titolo, autore) {
+      const tokens = query.toLowerCase().split(/\s+/).filter(p => p.length >= 4);
+      if (tokens.length < 2) return false;
       const target = `${titolo || ''} ${autore || ''}`.toLowerCase();
-      return parole.some(p => target.includes(p));
+      const hits = tokens.filter(t => target.includes(t)).length;
+      return hits >= 2;
     }
 
-    async function cercaGoogleBooks(query) {
-      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=3`);
+    async function cercaGoogleBooks(query, strict) {
+      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=4`);
       if (!res.ok) return null;
       const data = await res.json();
       if (!data.items) return null;
       for (const item of data.items) {
         const info = item.volumeInfo || {};
         const autore = info.authors ? info.authors.join(', ') : '';
-        if (risultatoCoerente(query, info.title, autore)) {
+        if (!strict || matchForte(query, info.title, autore)) {
           return {
             titolo: info.title || query,
             autore: autore || 'Autore sconosciuto',
@@ -466,7 +567,7 @@
       return null;
     }
 
-    async function cercaOpenLibrary(query, isIsbn) {
+    async function cercaOpenLibrary(query, isIsbn, strict) {
       if (isIsbn) {
         const clean = query.replace(/[^0-9X]/gi, '');
         const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${clean}&format=json&jscmd=data`);
@@ -481,13 +582,13 @@
           copertina: book.cover ? (book.cover.medium || book.cover.small || '') : `https://covers.openlibrary.org/b/isbn/${clean}-M.jpg`
         };
       }
-      const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=3`);
+      const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=4`);
       if (!res.ok) return null;
       const data = await res.json();
       if (!data.docs) return null;
       for (const doc of data.docs) {
         const autore = doc.author_name ? doc.author_name.join(', ') : '';
-        if (risultatoCoerente(query, doc.title, autore)) {
+        if (!strict || matchForte(query, doc.title, autore)) {
           return {
             titolo: doc.title || query,
             autore: autore || 'Autore sconosciuto',
@@ -499,216 +600,35 @@
       return null;
     }
 
-    function renderRuotataSuCanvas(img, angle) {
-      const base = 760;
-      const ratio = img.height / img.width;
-      const w = base;
-      const h = Math.round(base * ratio);
-      workCanvas.width = (angle === 90 || angle === 270) ? h : w;
-      workCanvas.height = (angle === 90 || angle === 270) ? w : h;
-      workCtx.save();
-      workCtx.translate(workCanvas.width / 2, workCanvas.height / 2);
-      workCtx.rotate((angle * Math.PI) / 180);
-      workCtx.drawImage(img, -w / 2, -h / 2, w, h);
-      workCtx.restore();
-    }
-
-    async function analizzaFotoInCoda() {
-      if (fotoInCoda.length === 0) return;
-      analyzeModal.classList.add('active');
-      paletteRow.innerHTML = '';
-
-      if (!worker) {
-        loaderTitle.textContent = 'Preparazione lettore...';
-        worker = await Tesseract.createWorker('ita+eng');
-      }
-
-      const coda = [...fotoInCoda];
-      fotoInCoda = [];
-      aggiornaCodaUI();
-
-      for (let i = 0; i < coda.length; i++) {
-        const src = coda[i];
-        loaderTitle.textContent = `Sfoglio foto ${i + 1} di ${coda.length}`;
-        loaderSub.textContent = 'Rilevo colori dominanti...';
-
-        const colori = await estraiColoriDominanti(src);
-        paletteRow.innerHTML = colori.map(c => `<div class="palette-chip" style="background:${c}"></div>`).join('');
-
-        const img = await new Promise((resolve) => {
-          const im = new Image();
-          im.onload = () => resolve(im);
-          im.src = src;
-        });
-
-        let candidato = '';
-        for (const angle of [90, 270, 0]) {
-          loaderSub.textContent = `Leggo costa (rotazione ${angle}°)...`;
-          renderRuotataSuCanvas(img, angle);
-          const { data } = await worker.recognize(workCanvas);
-          const righe = (data.lines || [])
-            .filter(l => l.confidence >= 62)
-            .map(l => pulisciTesto(l.text))
-            .filter(t => t.replace(/\s+/g, '').length >= 5)
-            .sort((a, b) => b.length - a.length);
-          if (righe.length > 0) {
-            candidato = righe[0];
-            break;
-          }
+    async function cercaLibroStrict(query, isIsbn, allowLoose) {
+      try {
+        if (isIsbn) {
+          return (await cercaOpenLibrary(query, true, false)) || (await cercaGoogleBooks(`isbn:${query}`, false));
         }
-
-        if (!candidato) continue;
-        loaderSub.textContent = `Cerco copertina: ${candidato}`;
-
-        let trovato = null;
-        try {
-          trovato = await cercaGoogleBooks(candidato);
-          if (!trovato) trovato = await cercaOpenLibrary(candidato, false);
-        } catch (e) {}
-
-        if (trovato && !libri.some(l => l.titolo.toLowerCase() === trovato.titolo.toLowerCase())) {
-          libri.unshift({
-            id: `${Date.now()}-${i}`,
-            ...trovato,
-            colore: colori[0] || '#6b152d'
-          });
-          salvaLibri();
+        let r = await cercaGoogleBooks(query, true);
+        if (!r) r = await cercaOpenLibrary(query, false, true);
+        if (!r && allowLoose) {
+          r = (await cercaGoogleBooks(query, false)) || (await cercaOpenLibrary(query, false, false));
         }
-      }
-
-      setTimeout(() => {
-        analyzeModal.classList.remove('active');
-      }, 650);
-    }
-
-    async function avviaCameraCosta() {
-      await stopBarcode();
-      barcodeReaderEl.style.display = 'none';
-      video.style.display = 'block';
-      torchBtn.style.display = 'block';
-      snapBtn.style.display = 'block';
-      statusText.textContent = 'Inquadra le coste e premi Salva Foto';
-
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        video.srcObject = stream;
-        track = stream.getVideoTracks()[0];
+        return r;
       } catch (e) {
-        statusText.textContent = 'Permesso fotocamera negato o non disponibile.';
+        return null;
       }
     }
 
-    function stopCameraCosta() {
-      if (stream) {
-        stream.getTracks().forEach(t => t.stop());
-        stream = null;
-        track = null;
-        torchOn = false;
+    function creaStrisceVerticali(img, numStrisce) {
+      const strips = [];
+      const sw = Math.floor(img.width / numStrisce);
+      for (let i = 0; i < numStrisce; i++) {
+        const sx = i * sw;
+        const c = document.createElement('canvas');
+        c.width = sw;
+        c.height = img.height;
+        c.getContext('2d').drawImage(img, sx, 0, sw, img.height, 0, 0, sw, img.height);
+        strips.push(c);
       }
+      return strips;
     }
 
-    async function avviaBarcode() {
-      stopCameraCosta();
-      video.style.display = 'none';
-      torchBtn.style.display = 'none';
-      snapBtn.style.display = 'none';
-      barcodeReaderEl.style.display = 'block';
-      statusText.textContent = 'Piano B: inquadra il barcode ISBN';
-
-      html5Qr = new Html5Qrcode('barcode-reader');
-      try {
-        await html5Qr.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 260, height: 140 } },
-          async (decodedText) => {
-            await stopBarcode();
-            scannerModal.classList.remove('active');
-            analyzeModal.classList.add('active');
-            loaderTitle.textContent = 'ISBN rilevato';
-            loaderSub.textContent = `Recupero dati per ${decodedText}...`;
-            paletteRow.innerHTML = '';
-
-            let trovato = null;
-            try {
-              trovato = await cercaOpenLibrary(decodedText, true);
-              if (!trovato) trovato = await cercaGoogleBooks(`isbn:${decodedText}`);
-            } catch (e) {}
-
-            if (trovato && !libri.some(l => l.titolo.toLowerCase() === trovato.titolo.toLowerCase())) {
-              libri.unshift({ id: decodedText, ...trovato, colore: '#6b152d' });
-              salvaLibri();
-            }
-            setTimeout(() => analyzeModal.classList.remove('active'), 600);
-          }
-        );
-      } catch (e) {
-        statusText.textContent = 'Errore avvio scanner barcode.';
-      }
-    }
-
-    async function stopBarcode() {
-      if (html5Qr) {
-        try {
-          await html5Qr.stop();
-          html5Qr.clear();
-        } catch (e) {}
-        html5Qr = null;
-      }
-    }
-
-    snapBtn.onclick = () => {
-      if (!video.videoWidth) return;
-      const c = document.createElement('canvas');
-      c.width = 960;
-      c.height = Math.round((video.videoHeight / video.videoWidth) * 960);
-      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
-      fotoInCoda.push(c.toDataURL('image/jpeg', 0.85));
-      aggiornaCodaUI();
-      statusText.textContent = `Foto ${fotoInCoda.length} salvata in coda`;
-    };
-
-    torchBtn.onclick = async () => {
-      if (!track) return;
-      try {
-        torchOn = !torchOn;
-        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
-        torchBtn.textContent = torchOn ? 'Spegni Torcia' : 'Torcia';
-      } catch (e) {
-        statusText.textContent = 'Torcia non supportata qui.';
-      }
-    };
-
-    modeCostaBtn.onclick = () => {
-      currentMode = 'costa';
-      modeCostaBtn.classList.add('active');
-      modeBarcodeBtn.classList.remove('active');
-      avviaCameraCosta();
-    };
-
-    modeBarcodeBtn.onclick = () => {
-      currentMode = 'barcode';
-      modeBarcodeBtn.classList.add('active');
-      modeCostaBtn.classList.remove('active');
-      avviaBarcode();
-    };
-
-    document.getElementById('openScannerBtn').onclick = () => {
-      scannerModal.classList.add('active');
-      aggiornaCodaUI();
-      if (currentMode === 'costa') avviaCameraCosta();
-      else avviaBarcode();
-    };
-
-    document.getElementById('closeScannerBtn').onclick = async () => {
-      stopCameraCosta();
-      await stopBarcode();
-      scannerModal.classList.remove('active');
-      if (currentMode === 'costa' && fotoInCoda.length > 0) {
-        analizzaFotoInCoda();
-      }
-    };
-
-    renderLibreria();
-  </script>
-</body>
-</html>
+    function ruotaCanvas(srcCanvas, angle) {
+      const w = srcCanvas.width;
