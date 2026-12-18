@@ -530,6 +530,8 @@
     const REVIEW_KEY = 'mia_libreria_review_v5';
     const MAX_AUTO_SHOTS = 60;
     const DIFF_THRESHOLD = 14;
+    const NUM_STRISCE = 6;
+    const OVERLAP_RATIO = 0.22;
 
     let libri = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let daControllare = JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
@@ -542,6 +544,7 @@
     let currentMode = 'costa';
     let html5Qr = null;
     let worker = null;
+    const apiCache = new Map();
 
     const scaffaleEl = document.getElementById('scaffale');
     const vuotoEl = document.getElementById('vuoto');
@@ -648,7 +651,7 @@
           const q = document.getElementById(`revInput-${idx}`).value.trim();
           if (!q) return;
           const isIsbn = /^[0-9X-]{10,17}$/i.test(q);
-          const found = await cercaLibroStrict(q, isIsbn, true);
+          const found = await cercaLibroAccurata(q, isIsbn, true);
           if (found && !libri.some(l => l.titolo.toLowerCase() === found.titolo.toLowerCase())) {
             libri.unshift({ id: `${Date.now()}-${idx}`, ...found });
           }
@@ -706,10 +709,10 @@
           if (differenzaMedia(lastSignature, sig) >= DIFF_THRESHOLD) {
             lastSignature = sig;
             const c = document.createElement('canvas');
-            c.width = Math.min(video.videoWidth, 1400);
+            c.width = Math.min(video.videoWidth, 1600);
             c.height = Math.round((video.videoHeight / video.videoWidth) * c.width);
             c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
-            fotoInCoda.push(c.toDataURL('image/jpeg', 0.88));
+            fotoInCoda.push(c.toDataURL('image/jpeg', 0.92));
             aggiornaCodaUI();
           }
         }
@@ -725,97 +728,157 @@
       }
     }
 
-    function pulisciTesto(raw) {
-      const clean = raw
-        .replace(/[^a-zA-Z0-9À-ÿ\s']/g, ' ')
+    function pulisciToken(raw) {
+      return raw
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s']/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
-      const parole = clean.split(' ').filter(p => p.length >= 3);
-      if (parole.length < 2) return '';
-      return parole.slice(0, 6).join(' ');
     }
 
-    function matchForte(query, titolo, autore) {
-      const tokens = query.toLowerCase().split(/\s+/).filter(p => p.length >= 4);
-      if (tokens.length < 2) return false;
-      const target = `${titolo || ''} ${autore || ''}`.toLowerCase();
-      return tokens.filter(t => target.includes(t)).length >= 2;
+    function generaQueryDaOCR(data) {
+      const queries = [];
+      const righe = (data.lines || [])
+        .map(l => ({
+          text: (l.text || '').replace(/[^a-zA-Z0-9À-ÿ\s']/g, ' ').replace(/\s+/g, ' ').trim(),
+          conf: l.confidence || 0
+        }))
+        .filter(l => l.text.length >= 4 && l.conf >= 42)
+        .sort((a, b) => b.conf - a.conf);
+
+      for (const r of righe) {
+        const words = r.text.split(' ').filter(w => w.length >= 3);
+        if (words.length >= 2) queries.push(words.slice(0, 5).join(' '));
+        if (words.length >= 3) queries.push(words.slice(0, 3).join(' '));
+        if (words.length >= 2) queries.push(words.slice(0, 2).join(' '));
+      }
+
+      const fullWords = (data.text || '')
+        .replace(/[^a-zA-Z0-9À-ÿ\s']/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length >= 4);
+
+      if (fullWords.length >= 2) {
+        queries.push(fullWords.slice(0, 4).join(' '));
+        queries.push(fullWords.slice(0, 2).join(' '));
+      }
+
+      return [...new Set(queries.map(q => q.trim()).filter(q => q.length >= 5))].slice(0, 6);
     }
 
-    async function cercaGoogleBooks(query, strict) {
-      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=4`);
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (!data.items) return null;
-      for (const item of data.items) {
-        const info = item.volumeInfo || {};
-        const autore = info.authors ? info.authors.join(', ') : '';
-        if (!strict || matchForte(query, info.title, autore)) {
-          return {
-            titolo: info.title || query,
-            autore: autore || 'Autore sconosciuto',
-            pagine: info.pageCount || 0,
-            copertina: info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail).replace('http://', 'https://') : ''
-          };
+    function calcolaScore(query, titolo, autore) {
+      const qTokens = [...new Set(pulisciToken(query).split(' ').filter(t => t.length >= 3))];
+      if (qTokens.length === 0) return 0;
+      const tNorm = pulisciToken(`${titolo || ''} ${autore || ''}`);
+      const titleOnly = pulisciToken(titolo || '');
+      let score = 0;
+      let matched = 0;
+
+      for (const tok of qTokens) {
+        if (titleOnly.includes(tok)) {
+          score += tok.length >= 5 ? 3 : 2;
+          matched++;
+        } else if (tNorm.includes(tok)) {
+          score += tok.length >= 5 ? 2 : 1;
+          matched++;
         }
       }
-      return null;
+
+      if (matched >= 2) score += 2;
+      if (titleOnly.includes(pulisciToken(query))) score += 4;
+      return score;
     }
 
-    async function cercaOpenLibrary(query, isIsbn, strict) {
+    async function fetchGoogleLista(query) {
+      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=5`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data.items || []).map(item => {
+        const info = item.volumeInfo || {};
+        return {
+          titolo: info.title || '',
+          autore: info.authors ? info.authors.join(', ') : 'Autore sconosciuto',
+          pagine: info.pageCount || 0,
+          copertina: info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail).replace('http://', 'https://') : ''
+        };
+      }).filter(b => b.titolo);
+    }
+
+    async function fetchOpenLibraryLista(query, isIsbn) {
       if (isIsbn) {
         const clean = query.replace(/[^0-9X]/gi, '');
         const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${clean}&format=json&jscmd=data`);
-        if (!res.ok) return null;
+        if (!res.ok) return [];
         const data = await res.json();
         const book = data[`ISBN:${clean}`];
-        if (!book) return null;
-        return {
+        if (!book) return [];
+        return [{
           titolo: book.title || clean,
           autore: book.authors ? book.authors.map(a => a.name).join(', ') : 'Autore sconosciuto',
           pagine: book.number_of_pages || 0,
           copertina: book.cover ? (book.cover.medium || book.cover.small || '') : `https://covers.openlibrary.org/b/isbn/${clean}-M.jpg`
-        };
+        }];
       }
-      const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=4`);
-      if (!res.ok) return null;
+      const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=5`);
+      if (!res.ok) return [];
       const data = await res.json();
-      if (!data.docs) return null;
-      for (const doc of data.docs) {
-        const autore = doc.author_name ? doc.author_name.join(', ') : '';
-        if (!strict || matchForte(query, doc.title, autore)) {
-          return {
-            titolo: doc.title || query,
-            autore: autore || 'Autore sconosciuto',
-            pagine: doc.number_of_pages_median || 0,
-            copertina: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : ''
-          };
-        }
-      }
-      return null;
+      return (data.docs || []).map(doc => ({
+        titolo: doc.title || '',
+        autore: doc.author_name ? doc.author_name.join(', ') : 'Autore sconosciuto',
+        pagine: doc.number_of_pages_median || 0,
+        copertina: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : ''
+      })).filter(b => b.titolo);
     }
 
-    async function cercaLibroStrict(query, isIsbn, allowLoose) {
+    async function cercaLibroAccurata(query, isIsbn, allowLoose) {
+      const cacheKey = `${isIsbn ? 'isbn' : 'q'}:${allowLoose ? 'l' : 's'}:${pulisciToken(query)}`;
+      if (apiCache.has(cacheKey)) return apiCache.get(cacheKey);
+
       try {
         if (isIsbn) {
-          return (await cercaOpenLibrary(query, true, false)) || (await cercaGoogleBooks(`isbn:${query}`, false));
+          const ol = await fetchOpenLibraryLista(query, true);
+          const gb = ol[0] ? [] : await fetchGoogleLista(`isbn:${query}`);
+          const hit = ol[0] || gb[0] || null;
+          apiCache.set(cacheKey, hit);
+          return hit;
         }
-        let r = await cercaGoogleBooks(query, true);
-        if (!r) r = await cercaOpenLibrary(query, false, true);
-        if (!r && allowLoose) {
-          r = (await cercaGoogleBooks(query, false)) || (await cercaOpenLibrary(query, false, false));
+
+        const [gb, ol] = await Promise.all([
+          fetchGoogleLista(query).catch(() => []),
+          fetchOpenLibraryLista(query, false).catch(() => [])
+        ]);
+
+        const candidates = [...gb, ...ol];
+        let best = null;
+        let bestScore = 0;
+        for (const c of candidates) {
+          const sc = calcolaScore(query, c.titolo, c.autore);
+          if (sc > bestScore) {
+            bestScore = sc;
+            best = c;
+          }
         }
-        return r;
+
+        const minScore = allowLoose ? 2 : 5;
+        const result = bestScore >= minScore ? best : null;
+        apiCache.set(cacheKey, result);
+        return result;
       } catch (e) {
+        apiCache.set(cacheKey, null);
         return null;
       }
     }
 
-    function creaStrisceVerticali(img, numStrisce) {
+    function creaStrisceSovrapposte(img, numStrisce) {
       const strips = [];
-      const sw = Math.floor(img.width / numStrisce);
+      const baseW = img.width / numStrisce;
+      const pad = Math.round(baseW * OVERLAP_RATIO);
       for (let i = 0; i < numStrisce; i++) {
-        const sx = i * sw;
+        const sx = Math.max(0, Math.round(i * baseW - pad));
+        const ex = Math.min(img.width, Math.round((i + 1) * baseW + pad));
+        const sw = Math.max(40, ex - sx);
         const c = document.createElement('canvas');
         c.width = sw;
         c.height = img.height;
@@ -825,12 +888,15 @@
       return strips;
     }
 
-    function ruotaCanvas(srcCanvas, angle) {
-      const w = srcCanvas.width;
-      const h = srcCanvas.height;
-      workCanvas.width = (angle === 90 || angle === 270) ? h : w;
-      workCanvas.height = (angle === 90 || angle === 270) ? w : h;
+    function preparaStriscia(srcCanvas, angle) {
+      const maxH = 900;
+      const scale = Math.min(1, maxH / srcCanvas.height);
+      const w = Math.max(80, Math.round(srcCanvas.width * scale));
+      const h = Math.max(120, Math.round(srcCanvas.height * scale));
+      workCanvas.width = h;
+      workCanvas.height = w;
       workCtx.save();
+      workCtx.filter = 'grayscale(1) contrast(1.8) brightness(1.06)';
       workCtx.translate(workCanvas.width / 2, workCanvas.height / 2);
       workCtx.rotate((angle * Math.PI) / 180);
       workCtx.drawImage(srcCanvas, -w / 2, -h / 2, w, h);
@@ -850,8 +916,7 @@
         worker = await Tesseract.createWorker('ita+eng');
       }
 
-      const numStrisce = 6;
-      const totalSteps = coda.length * numStrisce;
+      const totalSteps = coda.length * NUM_STRISCE;
       let doneSteps = 0;
 
       for (let i = 0; i < coda.length; i++) {
@@ -861,35 +926,41 @@
           im.src = coda[i];
         });
 
-        const strips = creaStrisceVerticali(img, numStrisce);
+        const strips = creaStrisceSovrapposte(img, NUM_STRISCE);
 
         for (let s = 0; s < strips.length; s++) {
           aggiornaAvanzamento((doneSteps / totalSteps) * 100, i + 1, coda.length);
 
-          let candidato = '';
+          let trovato = null;
+          let migliorSuggerimento = '';
+
           for (const angle of [90, 270]) {
-            ruotaCanvas(strips[s], angle);
+            preparaStriscia(strips[s], angle);
             const { data } = await worker.recognize(workCanvas);
-            const righe = (data.lines || [])
-              .filter(l => l.confidence >= 68)
-              .map(l => pulisciTesto(l.text))
-              .filter(t => t.length >= 6)
-              .sort((a, b) => b.length - a.length);
-            if (righe.length > 0) {
-              candidato = righe[0];
-              break;
+            const queries = generaQueryDaOCR(data);
+
+            if (!migliorSuggerimento && queries.length > 0) {
+              migliorSuggerimento = queries[0];
             }
+
+            for (const q of queries) {
+              const hit = await cercaLibroAccurata(q, false, false);
+              if (hit) {
+                trovato = hit;
+                break;
+              }
+            }
+            if (trovato) break;
           }
 
-          const trovato = candidato ? await cercaLibroStrict(candidato, false, false) : null;
           if (trovato && !libri.some(l => l.titolo.toLowerCase() === trovato.titolo.toLowerCase())) {
             libri.unshift({ id: `${Date.now()}-${i}-${s}`, ...trovato });
-          } else {
+          } else if (migliorSuggerimento) {
             const thumb = document.createElement('canvas');
             thumb.width = 96;
             thumb.height = 128;
             thumb.getContext('2d').drawImage(strips[s], 0, 0, 96, 128);
-            daControllare.unshift({ thumb: thumb.toDataURL('image/jpeg', 0.7), suggerimento: candidato });
+            daControllare.unshift({ thumb: thumb.toDataURL('image/jpeg', 0.72), suggerimento: migliorSuggerimento });
           }
           salvaStato();
 
@@ -949,7 +1020,7 @@
           async (decodedText) => {
             await stopBarcode();
             scannerModal.classList.remove('active');
-            const trovato = await cercaLibroStrict(decodedText, true, false);
+            const trovato = await cercaLibroAccurata(decodedText, true, false);
             if (trovato && !libri.some(l => l.titolo.toLowerCase() === trovato.titolo.toLowerCase())) {
               libri.unshift({ id: decodedText, ...trovato });
               salvaStato();
