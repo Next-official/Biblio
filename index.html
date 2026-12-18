@@ -77,31 +77,30 @@
 
     main {
       flex: 1;
-      padding: 18px 16px 116px;
+      padding: 12px 10px 116px;
       overflow-y: auto;
     }
 
     .scaffale {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
-      gap: 18px 12px;
-      padding: 6px 2px 20px;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 6px;
+      padding: 0;
     }
 
     .scaffale.compact {
-      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-      gap: 12px 9px;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 4px;
     }
 
     .libro-item {
       position: relative;
       background: var(--primary);
-      border-radius: 14px;
+      border-radius: 8px;
       overflow: hidden;
       aspect-ratio: 2 / 3;
       border: 1px solid var(--border);
-      border-bottom: 6px solid var(--primary);
-      box-shadow: 0 4px 12px rgba(45, 28, 33, 0.05);
+      box-shadow: 0 2px 6px rgba(45, 28, 33, 0.06);
       cursor: pointer;
       transition: transform 0.16s ease, opacity 0.25s ease;
     }
