@@ -20,6 +20,7 @@
       --primary-dark: #490d1e;
       --border: #e4dad4;
       --danger: #a63e43;
+      --wave-speed: 4.5s;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -99,12 +100,19 @@
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .card h3 { font-size: 15px; color: var(--primary); }
+    .card label.lbl { display: block; font-size: 13px; font-weight: 700; margin-top: 4px; }
     .row { display: flex; gap: 8px; }
     .field, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 14px; }
     .btn { padding: 11px 14px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-secondary { background: var(--soft); color: var(--primary); border: 1px solid var(--border); }
     .btn-danger { background: #faeeee; color: var(--danger); border: 1px solid #efd6d7; }
+
+    .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; padding: 4px 0; cursor: pointer; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+    .maint-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); }
+    .maint-sub { font-size: 12px; color: var(--muted); }
 
     .result { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: center; }
     .result-cover { width: 62px; height: 92px; border-radius: 8px; overflow: hidden; background: var(--primary); flex-shrink: 0; position: relative; }
@@ -124,6 +132,16 @@
     .palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .swatch { height: 38px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
     .swatch.active { border-color: var(--ink); }
+
+    .wave-stage { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(255,255,255,0.65); }
+    .wave-layer { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--pct, 0%) + 14%); transition: height 0.25s ease; }
+    .wave-svg { position: absolute; left: 0; top: -44px; width: 200%; height: 88px; animation: waveMove var(--wave-speed) linear infinite; }
+    .wave-svg path { fill: var(--primary); }
+    .wave-body { position: absolute; inset: 38px 0 0 0; background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%); }
+    @keyframes waveMove { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .wave-box { position: relative; z-index: 2; background: rgba(255,255,255,0.92); padding: 22px 28px; border-radius: 22px; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,0.12); }
+    .wave-pct { font-size: 42px; font-weight: 700; color: var(--primary); line-height: 1; }
+    .wave-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -204,6 +222,21 @@
     </div>
   </div>
 
+  <div class="modal" id="waveModal">
+    <div class="wave-stage" id="waveStage">
+      <div class="wave-layer">
+        <svg class="wave-svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+          <path d="M0,64 C150,12 300,116 450,64 C600,12 750,116 900,64 C1050,12 1140,86 1200,64 L1200,120 L0,120 Z"></path>
+        </svg>
+        <div class="wave-body"></div>
+      </div>
+      <div class="wave-box">
+        <div class="wave-pct" id="wavePct">0%</div>
+        <div class="wave-sub" id="waveSub">Analisi in corso…</div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="settingsModal">
     <div class="modal-top">
       <strong>Impostazioni</strong>
@@ -211,7 +244,7 @@
     </div>
     <div class="panel">
       <div class="card">
-        <h3>Aspetto</h3>
+        <h3>Aspetto e onda</h3>
         <div class="palette" id="palette">
           <button type="button" class="swatch" data-c="#6b152d" style="background:#6b152d;"></button>
           <button type="button" class="swatch" data-c="#b62436" style="background:#b62436;"></button>
@@ -219,17 +252,48 @@
           <button type="button" class="swatch" data-c="#2c6e49" style="background:#2c6e49;"></button>
           <button type="button" class="swatch" data-c="#8c5319" style="background:#8c5319;"></button>
         </div>
-        <select id="densitySel">
-          <option value="standard">Griglia normale</option>
-          <option value="compact">Griglia compatta</option>
-        </select>
-        <select id="sortSel">
-          <option value="recent">Ordine: recenti</option>
-          <option value="title">Ordine: titolo</option>
-          <option value="author">Ordine: autore</option>
-          <option value="pages">Ordine: pagine</option>
+        <label class="lbl" for="waveSel">Velocità onda</label>
+        <select id="waveSel">
+          <option value="7">Lenta</option>
+          <option value="4.5">Media</option>
+          <option value="2.2">Veloce</option>
         </select>
       </div>
+
+      <div class="card">
+        <h3>Catalogazione e scanner</h3>
+        <label class="lbl" for="langSel">Lingua predefinita</label>
+        <select id="langSel">
+          <option value="ita">Italiano</option>
+          <option value="eng">English</option>
+          <option value="spa">Español</option>
+          <option value="fra">Français</option>
+          <option value="deu">Deutsch</option>
+          <option value="auto">Automatico</option>
+        </select>
+        <label class="lbl" for="sortSel">Ordina libreria</label>
+        <select id="sortSel">
+          <option value="recent">Aggiunti di recente</option>
+          <option value="title">Titolo (A–Z)</option>
+          <option value="author">Autore (A–Z)</option>
+          <option value="pages">Numero di pagine</option>
+        </select>
+        <label class="lbl" for="densitySel">Griglia copertine</label>
+        <select id="densitySel">
+          <option value="standard">Normale</option>
+          <option value="compact">Compatta</option>
+        </select>
+        <label class="lbl" for="shotsSel">Massimo foto per scansione</label>
+        <select id="shotsSel">
+          <option value="20">20 foto</option>
+          <option value="40">40 foto</option>
+          <option value="60">60 foto</option>
+          <option value="80">80 foto</option>
+        </select>
+        <label class="check-row"><input type="checkbox" id="soundChk"><span>Suono a fine scansione</span></label>
+        <label class="check-row"><input type="checkbox" id="notifChk"><span>Notifiche del browser</span></label>
+      </div>
+
       <div class="card">
         <h3>Dati e manutenzione</h3>
         <div id="summary" style="font-size:13px;"></div>
@@ -238,10 +302,27 @@
           <button class="btn btn-secondary" id="expJson" style="flex:1;">Esporta JSON</button>
           <button class="btn btn-secondary" id="expCsv" style="flex:1;">Esporta CSV</button>
         </div>
+        <label class="lbl" for="impModeSel">Importazione backup</label>
+        <select id="impModeSel">
+          <option value="merge">Unisci ai libri presenti</option>
+          <option value="replace">Sostituisci libreria</option>
+        </select>
         <input type="file" id="impFile" accept=".json,application/json" hidden>
         <button class="btn btn-secondary" id="impJson">Importa JSON</button>
-        <button class="btn btn-danger" id="wipeBtn">Elimina libreria</button>
+        <div class="maint-row">
+          <div><strong>Duplicati</strong><div class="maint-sub">Rimuove titoli uguali.</div></div>
+          <button class="btn btn-secondary" id="dedupeBtn">Pulisci</button>
+        </div>
+        <div class="maint-row">
+          <div><strong>Da controllare</strong><div class="maint-sub">Svuota la lista.</div></div>
+          <button class="btn btn-secondary" id="clearRevBtn">Svuota</button>
+        </div>
+        <div class="maint-row">
+          <div><strong>Elimina libreria</strong><div class="maint-sub">Cancella i libri locali.</div></div>
+          <button class="btn btn-danger" id="wipeBtn">Elimina</button>
+        </div>
       </div>
+
       <button class="btn btn-primary" id="saveSettings">Salva preferenze</button>
     </div>
   </div>
@@ -259,8 +340,13 @@
     const read = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const normUrl = u => u ? String(u).trim().replace(/^http:\/\//i, 'https://').replace(/&edge=curl/gi, '') : '';
+    const normText = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 
-    let settings = { accent: '#6b152d', density: 'standard', sort: 'recent', ...read(KEY_SET, {}) };
+    let settings = {
+      accent: '#6b152d', waveSpeed: 4.5, lang: 'ita', sort: 'recent',
+      density: 'standard', maxShots: 80, sound: true, notif: false,
+      ...read(KEY_SET, {})
+    };
     let books = read(KEY_BOOKS, []);
     let review = read(KEY_REV, []);
     if (!Array.isArray(books)) books = [];
@@ -273,8 +359,30 @@
       clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
+    function beep() {
+      if (!settings.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; g.gain.value = 0.06;
+        o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.18);
+      } catch {}
+    }
+
+    async function notifyDone(msg) {
+      toast(msg);
+      beep();
+      if (settings.notif && 'Notification' in window) {
+        try {
+          if (Notification.permission === 'default') await Notification.requestPermission();
+          if (Notification.permission === 'granted') new Notification('La Mia Libreria', { body: msg });
+        } catch {}
+      }
+    }
+
     function applyTheme() {
       document.documentElement.style.setProperty('--primary', settings.accent);
+      document.documentElement.style.setProperty('--wave-speed', `${settings.waveSpeed}s`);
       document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.c.toLowerCase() === settings.accent.toLowerCase()));
     }
 
@@ -293,8 +401,7 @@
         const gb = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}&maxResults=2`).then(r => r.ok ? r.json() : null).catch(() => null);
         const u = normUrl(gb?.items?.[0]?.volumeInfo?.imageLinks?.thumbnail || gb?.items?.[0]?.volumeInfo?.imageLinks?.smallThumbnail);
         if (u) return u;
-        const olUrl = `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`;
-        return olUrl;
+        return `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`;
       }
       const q = [book.titolo, book.autore && book.autore !== 'Autore sconosciuto' ? book.autore : ''].filter(Boolean).join(' ').trim();
       if (!q) return '';
@@ -422,7 +529,9 @@
       if (!q) return;
       $('qStatus').textContent = 'Ricerca in corso…';
       $('qResults').innerHTML = '';
-      const gb = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=12&printType=books`).then(r => r.ok ? r.json() : null).catch(() => null);
+      const langMap = { ita: 'it', eng: 'en', spa: 'es', fra: 'fr', deu: 'de' };
+      const lr = langMap[settings.lang] ? `&langRestrict=${langMap[settings.lang]}` : '';
+      const gb = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=12&printType=books${lr}`).then(r => r.ok ? r.json() : null).catch(() => null);
       const items = (gb?.items || []).map(it => {
         const v = it.volumeInfo || {}, l = v.imageLinks || {};
         return {
@@ -487,14 +596,14 @@
     }
 
     async function startCam() {
-      stopCam(); shots = []; lastSig = null; $('camStatus').textContent = '0 foto';
+      stopCam(); shots = []; lastSig = null; $('camStatus').textContent = `0/${settings.maxShots} foto`;
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         $('video').srcObject = stream; track = stream.getVideoTracks()[0];
         const c = document.createElement('canvas'), ctx = c.getContext('2d');
         const loop = () => {
           if (mode !== 'costa' || !$('scannerModal').classList.contains('active')) return;
-          if ($('video').readyState === 4 && shots.length < 40) {
+          if ($('video').readyState === 4 && shots.length < settings.maxShots) {
             c.width = 32; c.height = 24; ctx.drawImage($('video'), 0, 0, 32, 24);
             const sig = ctx.getImageData(0, 0, 32, 24).data;
             let diff = 255;
@@ -504,7 +613,7 @@
               const snap = document.createElement('canvas'); snap.width = 1280; snap.height = 720;
               snap.getContext('2d').drawImage($('video'), 0, 0, 1280, 720);
               shots.push(snap.toDataURL('image/jpeg', 0.85));
-              $('camStatus').textContent = `${shots.length} foto`;
+              $('camStatus').textContent = `${shots.length}/${settings.maxShots} foto`;
             }
           }
           timer = setTimeout(loop, 700);
@@ -521,11 +630,16 @@
     async function analyzeShots() {
       if (!shots.length) return;
       const queue = [...shots]; shots = [];
-      toast(`Analizzo ${queue.length} foto…`);
-      const worker = await Tesseract.createWorker('ita+eng');
+      $('waveModal').classList.add('active');
+      const ocrLang = settings.lang === 'auto' ? 'ita+eng' : settings.lang;
+      const worker = await Tesseract.createWorker(ocrLang);
       let added = 0;
-      for (const dataUrl of queue) {
-        const { data } = await worker.recognize(dataUrl);
+      for (let i = 0; i < queue.length; i++) {
+        const pct = Math.round((i / queue.length) * 100);
+        $('wavePct').textContent = `${pct}%`;
+        $('waveSub').textContent = `${i + 1} di ${queue.length} foto`;
+        $('waveStage').style.setProperty('--pct', `${pct}%`);
+        const { data } = await worker.recognize(queue[i]);
         const lines = (data.lines || []).map(l => l.text.trim()).filter(t => t.length >= 5);
         let found = false;
         for (const q of lines.slice(0, 3)) {
@@ -540,8 +654,9 @@
         if (!found && lines[0]) review.unshift({ suggerimento: lines[0] });
       }
       await worker.terminate();
+      $('wavePct').textContent = '100%';
       saveAll();
-      toast(`Trovati ${added} libri.`);
+      setTimeout(() => { $('waveModal').classList.remove('active'); notifyDone(`Trovati ${added} libri.`); }, 350);
     }
 
     const hideModals = () => document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
@@ -571,21 +686,38 @@
           const gb = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(code)}&maxResults=1`).then(r => r.ok ? r.json() : null).catch(() => null);
           const v = gb?.items?.[0]?.volumeInfo;
           if (v?.title) { b.titolo = v.title; b.autore = v.authors?.join(', ') || b.autore; b.pagine = Number(v.pageCount) || b.pagine; b.copertina = normUrl(v.imageLinks?.thumbnail || b.copertina); }
-          books.unshift(b); saveAll(); toast(`Aggiunto: ${b.titolo}`);
+          books.unshift(b); saveAll(); notifyDone(`Aggiunto: ${b.titolo}`);
         });
       } catch { $('camStatus').textContent = 'Errore barcode.'; }
     };
     $('torchBtn').onclick = async () => { if (!track) return; try { torch = !torch; await track.applyConstraints({ advanced: [{ torch }] }); $('torchBtn').textContent = torch ? 'TORCIA ACCESA' : 'TORCIA'; } catch {} };
 
     $('navSettings').onclick = () => {
-      hideModals(); $('densitySel').value = settings.density; $('sortSel').value = settings.sort;
-      $('settingsModal').classList.add('active'); setActiveNav('navSettings');
+      hideModals();
+      $('waveSel').value = String(settings.waveSpeed);
+      $('langSel').value = settings.lang;
+      $('sortSel').value = settings.sort;
+      $('densitySel').value = settings.density;
+      $('shotsSel').value = String(settings.maxShots);
+      $('soundChk').checked = settings.sound;
+      $('notifChk').checked = settings.notif;
+      $('settingsModal').classList.add('active');
+      setActiveNav('navSettings');
     };
     $('closeSettings').onclick = () => { $('settingsModal').classList.remove('active'); setActiveNav('navLib'); };
     document.querySelectorAll('.swatch').forEach(s => s.onclick = () => { settings.accent = s.dataset.c; applyTheme(); });
     $('saveSettings').onclick = () => {
-      settings.density = $('densitySel').value; settings.sort = $('sortSel').value;
-      saveAll(); $('settingsModal').classList.remove('active'); setActiveNav('navLib'); toast('Preferenze salvate.');
+      settings.waveSpeed = Number($('waveSel').value);
+      settings.lang = $('langSel').value;
+      settings.sort = $('sortSel').value;
+      settings.density = $('densitySel').value;
+      settings.maxShots = Number($('shotsSel').value);
+      settings.sound = $('soundChk').checked;
+      settings.notif = $('notifChk').checked;
+      applyTheme(); saveAll();
+      $('settingsModal').classList.remove('active');
+      setActiveNav('navLib');
+      toast('Preferenze salvate.');
     };
 
     $('reloadBtn').onclick = async () => {
@@ -606,12 +738,23 @@
       const f = $('impFile').files?.[0]; if (!f) return;
       try {
         const d = JSON.parse(await f.text());
-        if (Array.isArray(d.books)) books = d.books;
-        if (Array.isArray(d.review)) review = d.review;
+        const inc = Array.isArray(d) ? d : (d.books || d.libri || []);
+        if ($('impModeSel').value === 'replace') {
+          books = inc;
+          if (Array.isArray(d.review)) review = d.review;
+        } else {
+          inc.forEach(b => { if (b?.titolo && !books.some(x => normText(x.titolo) === normText(b.titolo))) books.push(b); });
+        }
         saveAll(); toast('Importato.');
       } catch { toast('JSON non valido.'); }
       $('impFile').value = '';
     };
+    $('dedupeBtn').onclick = () => {
+      const n = books.length, u = [];
+      books.forEach(b => { if (!u.some(x => normText(x.titolo) === normText(b.titolo))) u.push(b); });
+      books = u; saveAll(); toast(`Rimossi ${n - books.length} duplicati.`);
+    };
+    $('clearRevBtn').onclick = () => { review = []; saveAll(); toast('Lista svuotata.'); };
     $('wipeBtn').onclick = () => { if (!confirm('Eliminare tutti i libri?')) return; books = []; review = []; saveAll(); toast('Libreria svuotata.'); };
 
     applyTheme();
