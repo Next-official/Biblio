@@ -22,7 +22,7 @@
       --muted: color-mix(in srgb, var(--primary) 35%, #5f585d);
       --border: color-mix(in srgb, var(--primary) 14%, transparent);
       --danger: #a63e43;
-      --flip-speed: 5.2s;
+      --flip-speed: 5.8s;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -118,13 +118,14 @@
 
     .toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-14px);
-      background: var(--glass-strong);
-      backdrop-filter: blur(22px) saturate(185%);
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(28px) saturate(195%);
+      -webkit-backdrop-filter: blur(28px) saturate(195%);
       color: var(--ink);
-      border: 1px solid var(--glass-border);
-      border-left: 4px solid var(--primary);
-      border-radius: 14px; padding: 9px 15px; font-size: 13px; font-weight: 600; z-index: 120;
-      opacity: 0; pointer-events: none; transition: 0.2s ease; box-shadow: 0 10px 26px rgba(var(--glow), 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 600; z-index: 120;
+      opacity: 0; pointer-events: none; transition: 0.22s ease;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.78);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -138,7 +139,7 @@
     .modal.active { display: flex; }
     .modal-top {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 13px 16px;
+      padding: 12px 16px;
       background: var(--glass-strong);
       backdrop-filter: blur(22px);
       border-bottom: 1px solid var(--glass-border);
@@ -150,6 +151,42 @@
       border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .panel { flex: 1; overflow-y: auto; padding: 14px 14px 92px; display: flex; flex-direction: column; gap: 11px; }
+
+    .apple-seg {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 2px;
+      width: 196px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(120, 120, 128, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .apple-seg-thumb {
+      position: absolute;
+      top: 2px; left: 2px;
+      width: calc(50% - 2px);
+      height: calc(100% - 4px);
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+      pointer-events: none;
+    }
+    .apple-seg[data-mode="barcode"] .apple-seg-thumb {
+      transform: translateX(100%);
+    }
+    .apple-seg-btn {
+      position: relative; z-index: 1;
+      background: none; border: none;
+      font-size: 11.5px; font-weight: 700;
+      color: var(--muted); cursor: pointer;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+    .apple-seg-btn.active { color: var(--ink); }
 
     .card {
       background: var(--glass);
@@ -245,95 +282,51 @@
     .swatch.active { border-color: var(--ink); transform: scale(1.03); }
 
     #waveModal {
-      background: color-mix(in srgb, var(--primary) 14%, rgba(246, 244, 245, 0.86));
-      backdrop-filter: blur(28px) saturate(185%);
-      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(var(--glow), 0.14) 0%, rgba(var(--glow), 0.04) 52%, rgba(246, 244, 245, 0.78) 100%);
+      backdrop-filter: blur(36px) saturate(175%);
+      -webkit-backdrop-filter: blur(36px) saturate(175%);
     }
     .loader-stage {
+      position: relative;
       width: 100%; height: 100%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
       padding: 24px;
+      overflow: hidden;
     }
-    .book-3d-wrap {
-      perspective: 1500px;
-      width: min(320px, 86vw);
-      height: 224px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .book-3d {
+    .ibooks-curl-frame {
       position: relative;
-      width: 100%; height: 100%;
-      transform-style: preserve-3d;
-      transform: rotateX(14deg) rotateY(-4deg);
-      border-radius: 18px;
-      background: var(--primary);
+      width: min(370px, 92vw);
+      aspect-ratio: 3 / 2;
+      border-radius: 20px;
+      padding: 6px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.65), rgba(var(--glow), 0.16) 45%, rgba(255, 255, 255, 0.35));
       box-shadow:
-        0 26px 50px rgba(var(--glow), 0.34),
-        0 10px 0 var(--primary-dark),
-        inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      padding: 10px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+        0 20px 44px rgba(var(--glow), 0.14),
+        0 6px 18px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      -webkit-mask-image: radial-gradient(ellipse 99% 99% at 50% 50%, #000 92%, rgba(0,0,0,0.55) 98%, transparent 100%);
+      mask-image: radial-gradient(ellipse 99% 99% at 50% 50%, #000 92%, rgba(0,0,0,0.55) 98%, transparent 100%);
     }
-    .book-spine {
-      position: absolute;
-      left: 50%; top: 4px; bottom: 4px; width: 10px;
-      transform: translateX(-50%);
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0.28));
-      z-index: 6;
-      pointer-events: none;
-    }
-    .book-page-left, .book-page-right {
-      position: relative;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.12);
-    }
-    .book-page-left img, .book-page-right img, .flip-leaf img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-    .page-caption {
-      position: absolute; left: 6px; right: 6px; bottom: 6px;
-      padding: 3px 6px; border-radius: 7px;
-      background: rgba(20, 14, 18, 0.68);
-      color: #fff; font-size: 10px; font-weight: 600;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      backdrop-filter: blur(6px);
-    }
-    .flip-leaf {
-      position: absolute;
-      top: 10px; bottom: 10px;
-      left: calc(50% + 3px);
-      width: calc(50% - 13px);
-      transform-origin: left center;
-      transform-style: preserve-3d;
-      border-radius: 10px;
-      overflow: hidden;
-      z-index: 5;
-      box-shadow: 8px 10px 22px rgba(0, 0, 0, 0.24);
-      animation: pageTurn var(--flip-speed) cubic-bezier(0.35, 0.08, 0.22, 0.96) infinite;
-    }
-    @keyframes pageTurn {
-      0% { transform: rotateY(0deg); }
-      12% { transform: rotateY(-18deg); }
-      76% { transform: rotateY(-168deg); }
-      88% { transform: rotateY(-180deg); }
-      100% { transform: rotateY(-180deg); }
+    #ibooksCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 15px;
+      display: block;
     }
     .loader-hud {
+      position: relative;
+      z-index: 2;
       width: min(320px, 86vw);
-      background: var(--glass-strong);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      border: 1px solid var(--glass-border);
+      background: color-mix(in srgb, var(--primary) 7%, rgba(255, 255, 255, 0.78));
+      backdrop-filter: blur(30px) saturate(185%);
+      -webkit-backdrop-filter: blur(30px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.68);
       padding: 16px 20px;
-      border-radius: 22px;
+      border-radius: 24px;
       text-align: center;
-      box-shadow: 0 12px 30px rgba(var(--glow), 0.16);
+      box-shadow: 0 14px 34px rgba(var(--glow), 0.14);
     }
     .loader-pct { font-size: 36px; font-weight: 700; color: var(--primary); line-height: 1; }
     .loader-bar { height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 16%, transparent); overflow: hidden; margin-top: 10px; }
@@ -404,9 +397,10 @@
 
   <div class="modal" id="scannerModal">
     <div class="modal-top">
-      <div class="row">
-        <button class="btn btn-primary" id="mCosta">Auto Coste</button>
-        <button class="btn btn-secondary" id="mBarcode">Barcode</button>
+      <div class="apple-seg" id="modeSeg" data-mode="costa">
+        <div class="apple-seg-thumb"></div>
+        <button type="button" class="apple-seg-btn active" id="mCosta">Auto Coste</button>
+        <button type="button" class="apple-seg-btn" id="mBarcode">Barcode</button>
       </div>
       <button class="close-btn" id="closeScanner">Chiudi</button>
     </div>
@@ -431,13 +425,8 @@
 
   <div class="modal" id="waveModal">
     <div class="loader-stage" id="loaderStage">
-      <div class="book-3d-wrap">
-        <div class="book-3d">
-          <div class="book-spine"></div>
-          <div class="book-page-left" id="pageLeft"></div>
-          <div class="book-page-right" id="pageRight"></div>
-          <div class="flip-leaf" id="flipLeaf"></div>
-        </div>
+      <div class="ibooks-curl-frame">
+        <canvas id="ibooksCanvas" width="740" height="494"></canvas>
       </div>
       <div class="loader-hud">
         <div class="loader-pct" id="wavePct">0%</div>
@@ -462,11 +451,11 @@
           <button type="button" class="swatch" data-c="#2c6e49" style="background:#2c6e49;"></button>
           <button type="button" class="swatch" data-c="#8c5319" style="background:#8c5319;"></button>
         </div>
-        <label class="lbl" for="waveSel">Velocità sfoglia 3D</label>
+        <label class="lbl" for="waveSel">Velocità curl iBooks</label>
         <select id="waveSel">
-          <option value="8.5">Molto lenta</option>
-          <option value="5.2">Calma</option>
-          <option value="3.4">Media</option>
+          <option value="8.8">Molto lenta</option>
+          <option value="5.8">Calma</option>
+          <option value="3.8">Media</option>
         </select>
       </div>
 
@@ -549,6 +538,16 @@
     const OVERLAP_RATIO = 0.30;
     const STOPWORDS = new Set(['edizione', 'edizioni', 'nuova', 'volume', 'vol', 'libro', 'romanzo', 'storia', 'mondadori', 'einaudi', 'feltrinelli', 'rizzoli', 'bompiani', 'adelphi', 'garzanti', 'tascabili', 'oscar', 'newton', 'compton', 'laterza', 'mulino', 'sellerio', 'saggiatore', 'bur', 'the', 'and', 'for', 'with', 'di', 'del', 'della', 'dei', 'degli', 'nel', 'nella', 'con', 'per', 'una', 'uno', 'il', 'lo', 'la', 'i', 'gli', 'le', 'un']);
 
+    const SPARKLES = [
+      { ox: -0.06, oy: 0.18, r: 6.5, phase: 0.0, speed: 1.4 },
+      { ox: 0.05,  oy: 0.34, r: 4.5, phase: 1.1, speed: 1.9 },
+      { ox: -0.03, oy: 0.50, r: 7.5, phase: 2.2, speed: 1.2 },
+      { ox: 0.08,  oy: 0.64, r: 5.0, phase: 3.3, speed: 1.7 },
+      { ox: -0.05, oy: 0.78, r: 6.0, phase: 4.4, speed: 1.5 },
+      { ox: 0.04,  oy: 0.26, r: 4.0, phase: 5.1, speed: 2.1 },
+      { ox: -0.02, oy: 0.88, r: 5.5, phase: 5.9, speed: 1.6 }
+    ];
+
     const $ = id => document.getElementById(id);
     const read = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -556,7 +555,7 @@
     const normText = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 
     let settings = {
-      accent: '#6b152d', waveSpeed: 5.2, lang: 'ita', sort: 'recent',
+      accent: '#6b152d', waveSpeed: 5.8, lang: 'ita', sort: 'recent',
       density: 'standard', maxShots: 80, sound: true, notif: false,
       ...read(KEY_SET, {})
     };
@@ -566,7 +565,8 @@
     if (!Array.isArray(review)) review = [];
 
     let shots = [], stream = null, track = null, torch = false, mode = 'costa', qr = null, timer = null, lastSig = null;
-    let flipTimer = null, flipIndex = 0, flipImages = [];
+    let cheatBuf = '', cheatRunning = false;
+    let preloadedPages = [], curlRaf = null, curlStart = 0, curlPageIdx = 0;
     const queryCache = new Map();
 
     function hexToRgb(hex) {
@@ -606,64 +606,212 @@
       $('shotFill').style.width = `${(cur / max) * 100}%`;
     }
 
-    function makeFallbackDataUrl(title) {
-      const c = document.createElement('canvas');
-      c.width = 240; c.height = 360;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = settings.accent || '#6b152d';
-      ctx.fillRect(0, 0, 240, 360);
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      ctx.fillRect(18, 18, 204, 324);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 22px Fredoka, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const label = String(title || 'Libro').slice(0, 22);
-      ctx.fillText(label, 120, 180, 184);
-      return c.toDataURL('image/png');
+    function syncScannerSeg() {
+      const seg = $('modeSeg');
+      if (!seg) return;
+      seg.dataset.mode = mode === 'qr' ? 'barcode' : 'costa';
+      $('mCosta').classList.toggle('active', mode !== 'qr');
+      $('mBarcode').classList.toggle('active', mode === 'qr');
     }
 
-    function buildFlipImages(extraShots = []) {
-      const list = [];
-      for (const s of extraShots) {
-        if (s) list.push({ src: s, label: 'Scansione' });
-      }
+    function buildFlipSources(extraShots = []) {
+      const owned = [];
       for (const b of books) {
         const u = normUrl(b.copertina);
-        if (u) list.push({ src: u, label: b.titolo || 'Libro' });
+        if (u && !owned.includes(u)) owned.push(u);
       }
-      if (!list.length) {
-        list.push({ src: makeFallbackDataUrl('La Mia Libreria'), label: 'Libreria' });
-      }
-      return list;
+      if (owned.length) return owned;
+      return extraShots.filter(Boolean);
     }
 
-    function setPageContent(el, item) {
-      if (!el || !item) return;
-      el.innerHTML = `<img src="${esc(item.src)}" alt="${esc(item.label)}"><div class="page-caption">${esc(item.label)}</div>`;
+    function preloadFlipPages(extraShots = []) {
+      const sources = buildFlipSources(extraShots);
+      const existingBySrc = new Map(preloadedPages.map(p => [p.src, p.img]));
+      const nextList = [];
+      for (const src of sources) {
+        if (existingBySrc.has(src)) {
+          nextList.push({ src, img: existingBySrc.get(src) });
+          continue;
+        }
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        const entry = { src, img: im, ready: false };
+        im.onload = () => { if (im.naturalWidth >= 5) entry.ready = true; };
+        im.src = src;
+        nextList.push(entry);
+      }
+      preloadedPages = nextList;
+    }
+
+    function drawCoverFit(ctx, entry, x, y, w, h) {
+      if (!entry || !entry.img || !(entry.ready || entry.img.naturalWidth >= 5)) return;
+      entry.ready = true;
+      const img = entry.img;
+      const ir = img.naturalWidth / img.naturalHeight;
+      const rr = w / h;
+      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+      if (ir > rr) {
+        sw = img.naturalHeight * rr;
+        sx = (img.naturalWidth - sw) / 2;
+      } else {
+        sh = img.naturalWidth / rr;
+        sy = (img.naturalHeight - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function drawStar4(ctx, x, y, r, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.92)';
+      ctx.shadowBlur = r * 1.6;
+      ctx.beginPath();
+      const inner = r * 0.24;
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : inner;
+        const ang = (i * Math.PI) / 4;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSparkles(ctx, foldX, by, bh, now) {
+      const sec = now * 0.001;
+      for (let i = 0; i < SPARKLES.length; i++) {
+        const s = SPARKLES[i];
+        const pulse = 0.5 + 0.5 * Math.sin(sec * s.speed + s.phase);
+        const sx = foldX + s.ox * 120;
+        const sy = by + s.oy * bh + Math.sin(sec * 1.1 + s.phase) * 5;
+        const radius = s.r * (0.65 + pulse * 0.55);
+        drawStar4(ctx, sx, sy, radius, 0.35 + pulse * 0.65);
+      }
+    }
+
+    function renderCurlFrame(now) {
+      const canvas = $('ibooksCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const period = Math.max(2800, (Number(settings.waveSpeed) || 5.8) * 1000);
+      const elapsed = Math.max(0, now - curlStart);
+      const cycle = Math.floor(elapsed / period);
+      const t = (elapsed % period) / period;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const padX = 14, padY = 12;
+      const bx = padX, by = padY, bw = W - padX * 2, bh = H - padY * 2;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+      ctx.beginPath();
+      ctx.roundRect(bx - 5, by + 6, bw + 10, bh, 14);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(var(--glow), 0.14)';
+      ctx.beginPath();
+      ctx.roundRect(bx - 2, by + 3, bw + 4, bh, 13);
+      ctx.fill();
+
+      ctx.fillStyle = '#f5f2ef';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 12);
+      ctx.fill();
+      ctx.clip();
+
+      const readyPages = preloadedPages.filter(p => p.ready || p.img.naturalWidth >= 5);
+      let foldX = bx + bw * 0.5;
+      if (readyPages.length) {
+        const idx = (curlPageIdx + cycle) % readyPages.length;
+        const nextIdx = (idx + 1) % readyPages.length;
+        const curEntry = readyPages[idx];
+        const nextEntry = readyPages[nextIdx];
+
+        const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
+        foldX = bx + bw * (1.06 - ease * 1.14);
+        const curve = Math.sin(ease * Math.PI) * 28;
+        const tilt = -0.11 + Math.sin(ease * Math.PI) * 0.05;
+
+        drawCoverFit(ctx, nextEntry, bx, by, bw, bh);
+
+        if (foldX > bx && foldX < bx + bw) {
+          const shGrad = ctx.createLinearGradient(foldX - 72, by, foldX + 12, by);
+          shGrad.addColorStop(0, 'rgba(0,0,0,0)');
+          shGrad.addColorStop(0.75, 'rgba(0,0,0,0.11)');
+          shGrad.addColorStop(1, 'rgba(0,0,0,0.20)');
+          ctx.fillStyle = shGrad;
+          ctx.fillRect(bx, by, bw, bh);
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(Math.max(bx, foldX), by);
+        ctx.quadraticCurveTo(foldX + curve + Math.tan(tilt) * bh * 0.5, by + bh * 0.5, Math.max(bx, foldX + Math.tan(tilt) * bh), by + bh);
+        ctx.lineTo(bx, by + bh);
+        ctx.closePath();
+        ctx.clip();
+        drawCoverFit(ctx, curEntry, bx, by, bw, bh);
+        ctx.restore();
+
+        const backWidth = Math.min(bw * 0.42, Math.max(0, (bx + bw - foldX) * 0.62));
+        if (backWidth > 5) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(foldX, by);
+          ctx.lineTo(foldX + backWidth, by);
+          ctx.quadraticCurveTo(foldX + backWidth + curve * 0.4 + Math.tan(tilt) * bh * 0.4, by + bh * 0.5, foldX + backWidth + Math.tan(tilt) * bh, by + bh);
+          ctx.lineTo(foldX + Math.tan(tilt) * bh, by + bh);
+          ctx.closePath();
+          ctx.clip();
+
+          const backGrad = ctx.createLinearGradient(foldX, by, foldX + backWidth, by);
+          backGrad.addColorStop(0, 'rgba(226, 221, 217, 0.90)');
+          backGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.94)');
+          backGrad.addColorStop(0.75, 'rgba(238, 234, 230, 0.88)');
+          backGrad.addColorStop(1, 'rgba(215, 210, 206, 0.84)');
+          ctx.fillStyle = backGrad;
+          ctx.fillRect(bx, by, bw, bh);
+
+          ctx.save();
+          ctx.globalAlpha = 0.14;
+          ctx.translate(foldX + backWidth * 0.5, by + bh * 0.5);
+          ctx.scale(-0.72, 0.94);
+          drawCoverFit(ctx, curEntry, -bw * 0.35, -bh * 0.48, bw * 0.7, bh * 0.96);
+          ctx.restore();
+          ctx.restore();
+        }
+      }
+
+      drawSparkles(ctx, foldX, by, bh, now);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 12);
+      ctx.stroke();
+
+      ctx.restore();
+      curlRaf = requestAnimationFrame(renderCurlFrame);
     }
 
     function startBookFlipper(extraShots = []) {
       stopBookFlipper();
-      flipImages = buildFlipImages(extraShots);
-      flipIndex = 0;
-      const updatePages = () => {
-        const cur = flipImages[flipIndex % flipImages.length];
-        const next = flipImages[(flipIndex + 1) % flipImages.length];
-        const after = flipImages[(flipIndex + 2) % flipImages.length];
-        setPageContent($('pageLeft'), cur);
-        setPageContent($('flipLeaf'), next);
-        setPageContent($('pageRight'), after);
-        flipIndex++;
-      };
-      updatePages();
-      const speedMs = Math.max(2400, (Number(settings.waveSpeed) || 5.2) * 1000);
-      flipTimer = setInterval(updatePages, speedMs);
+      preloadFlipPages(extraShots);
+      curlStart = performance.now();
+      curlPageIdx = 0;
+      curlRaf = requestAnimationFrame(renderCurlFrame);
     }
 
     function stopBookFlipper() {
-      clearInterval(flipTimer);
-      flipTimer = null;
+      if (curlRaf) { cancelAnimationFrame(curlRaf); curlRaf = null; }
     }
 
     function setLoaderProgress(pct, sub) {
@@ -671,6 +819,35 @@
       $('wavePct').textContent = `${clamped}%`;
       $('loaderFill').style.width = `${clamped}%`;
       if (sub) $('waveSub').textContent = sub;
+    }
+
+    function runFakeLoaderTest() {
+      if (cheatRunning) return;
+      cheatRunning = true;
+      const durationMs = 10000;
+      setLoaderProgress(0, 'Test PC (0001): 10s…');
+      $('waveModal').classList.add('active');
+      startBookFlipper(shots);
+      const start = performance.now();
+      curlStart = start;
+
+      const tick = now => {
+        const elapsed = now - start;
+        const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+        const secLeft = Math.max(0, Math.ceil((durationMs - elapsed) / 1000));
+        setLoaderProgress(pct, `Test PC (0001) · ${secLeft}s rimanenti`);
+        if (elapsed < durationMs) {
+          requestAnimationFrame(tick);
+        } else {
+          setTimeout(() => {
+            stopBookFlipper();
+            $('waveModal').classList.remove('active');
+            cheatRunning = false;
+            toast('Test 0001 completato.');
+          }, 300);
+        }
+      };
+      requestAnimationFrame(tick);
     }
 
     function beep() {
@@ -1060,11 +1237,21 @@
         const loop = () => {
           if (mode !== 'costa' || !$('scannerModal').classList.contains('active')) return;
           if ($('video').readyState === 4 && shots.length < settings.maxShots) {
-            c.width = 32; c.height = 24; ctx.drawImage($('video'), 0, 0, 32, 24);
-            const sig = ctx.getImageData(0, 0, 32, 24).data;
+            c.width = 48; c.height = 36; ctx.drawImage($('video'), 0, 0, 48, 36);
+            const sig = ctx.getImageData(0, 0, 48, 36).data;
             let diff = 255;
-            if (lastSig) { let s = 0; for (let i = 0; i < sig.length; i += 4) s += Math.abs(sig[i] - lastSig[i]); diff = s / (sig.length / 4); }
-            if (diff >= 15) {
+            if (lastSig) {
+              let s = 0, edgeDiff = 0;
+              for (let i = 0; i < sig.length; i += 4) {
+                const dRgb = (Math.abs(sig[i] - lastSig[i]) + Math.abs(sig[i + 1] - lastSig[i + 1]) + Math.abs(sig[i + 2] - lastSig[i + 2])) / 3;
+                s += dRgb;
+                if (dRgb > 22) edgeDiff++;
+              }
+              const avgDiff = s / (sig.length / 4);
+              const changedRatio = edgeDiff / (sig.length / 4);
+              diff = avgDiff < 32 && changedRatio < 0.35 ? avgDiff : Math.max(avgDiff, changedRatio * 100);
+            }
+            if (diff >= 32) {
               lastSig = new Uint8ClampedArray(sig);
               const snap = document.createElement('canvas');
               snap.width = Math.min($('video').videoWidth || 1600, 1600);
@@ -1090,9 +1277,9 @@
       if (!shots.length) return;
       const queue = [...shots]; shots = [];
       updateShotBar();
-      setLoaderProgress(0, `Preparazione OCR (${queue.length} foto)…`);
-      startBookFlipper(queue);
+      setLoaderProgress(0, `Pre-caricamento pagine (${queue.length} foto)…`);
       $('waveModal').classList.add('active');
+      startBookFlipper(queue);
 
       const ocrLang = settings.lang === 'auto' ? 'ita+eng' : settings.lang;
       const worker = await Tesseract.createWorker(ocrLang);
@@ -1148,7 +1335,7 @@
               books.unshift(hit);
               added++;
               saveAll();
-              flipImages = buildFlipImages(queue);
+              preloadFlipPages(queue);
             }
           } else if (bestHint && bestHint.length >= 6 && !review.some(r => normText(r.suggerimento) === normText(bestHint))) {
             const thumb = document.createElement('canvas');
@@ -1174,6 +1361,19 @@
     const hideModals = () => document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
     const setActiveNav = id => document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.id === id));
 
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const el = document.activeElement;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
+      if (/^[0-9]$/.test(e.key)) {
+        cheatBuf = (cheatBuf + e.key).slice(-4);
+        if (cheatBuf === '0001') {
+          cheatBuf = '';
+          runFakeLoaderTest();
+        }
+      }
+    });
+
     $('navLib').onclick = () => { hideModals(); setActiveNav('navLib'); };
     $('navSearch').onclick = () => { hideModals(); $('searchModal').classList.add('active'); setActiveNav('navSearch'); $('qInput').focus(); };
     $('closeSearch').onclick = () => { $('searchModal').classList.remove('active'); setActiveNav('navLib'); };
@@ -1183,11 +1383,11 @@
     $('navReview').onclick = () => { hideModals(); renderReview(); $('reviewModal').classList.add('active'); setActiveNav('navReview'); };
     $('closeReview').onclick = () => { $('reviewModal').classList.remove('active'); setActiveNav('navLib'); };
 
-    $('navScan').onclick = () => { hideModals(); $('scannerModal').classList.add('active'); mode = 'costa'; $('video').style.display = 'block'; $('qrBox').style.display = 'none'; startCam(); };
+    $('navScan').onclick = () => { hideModals(); $('scannerModal').classList.add('active'); mode = 'costa'; syncScannerSeg(); $('video').style.display = 'block'; $('qrBox').style.display = 'none'; startCam(); };
     $('closeScanner').onclick = async () => { stopCam(); if (qr) { try { await qr.stop(); qr.clear(); } catch {} qr = null; } $('scannerModal').classList.remove('active'); setActiveNav('navLib'); analyzeShots(); };
-    $('mCosta').onclick = () => { mode = 'costa'; $('video').style.display = 'block'; $('qrBox').style.display = 'none'; startCam(); };
+    $('mCosta').onclick = () => { mode = 'costa'; syncScannerSeg(); $('video').style.display = 'block'; $('qrBox').style.display = 'none'; startCam(); };
     $('mBarcode').onclick = async () => {
-      stopCam(); mode = 'qr'; $('video').style.display = 'none'; $('qrBox').style.display = 'block';
+      stopCam(); mode = 'qr'; syncScannerSeg(); $('video').style.display = 'none'; $('qrBox').style.display = 'block';
       qr = new Html5Qrcode('qrBox');
       try {
         await qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 250, height: 140 } }, async code => {
@@ -1270,6 +1470,7 @@
     $('wipeBtn').onclick = () => { if (!confirm('Eliminare tutti i libri?')) return; books = []; review = []; saveAll(); toast('Libreria svuotata.'); };
 
     applyTheme();
+    syncScannerSeg();
     updateShotBar();
     render();
   </script>
