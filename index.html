@@ -22,7 +22,7 @@
       --muted: color-mix(in srgb, var(--primary) 35%, #5f585d);
       --border: color-mix(in srgb, var(--primary) 14%, transparent);
       --danger: #a63e43;
-      --wave-speed: 4.5s;
+      --flip-speed: 5.2s;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -245,67 +245,100 @@
     .swatch.active { border-color: var(--ink); transform: scale(1.03); }
 
     #waveModal {
-      background: color-mix(in srgb, var(--primary) 10%, rgba(255, 255, 255, 0.45));
-      backdrop-filter: blur(18px) saturate(155%);
-      -webkit-backdrop-filter: blur(18px) saturate(155%);
+      background: color-mix(in srgb, var(--primary) 14%, rgba(246, 244, 245, 0.86));
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
     }
-    .wave-stage {
-      position: relative; width: 100%; height: 100%;
+    .loader-stage {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+      padding: 24px;
+    }
+    .book-3d-wrap {
+      perspective: 1500px;
+      width: min(320px, 86vw);
+      height: 224px;
       display: flex; align-items: center; justify-content: center;
-      overflow: hidden; padding: 20px;
     }
-    .wave-layer {
-      position: absolute; left: 0; right: 0; bottom: 0;
-      height: calc(var(--pct, 0%) + 28%);
-      transition: height 0.32s ease;
-    }
-    .wave-svg {
-      position: absolute; left: 0; top: -44px; width: 200%; height: 88px;
-      animation: waveMove var(--wave-speed) linear infinite;
-      z-index: 2;
-    }
-    .wave-svg path { fill: var(--primary); }
-    .wave-body {
-      position: absolute; inset: 42px 0 0 0;
+    .book-3d {
+      position: relative;
+      width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transform: rotateX(14deg) rotateY(-4deg);
+      border-radius: 18px;
       background: var(--primary);
-      z-index: 1;
+      box-shadow:
+        0 26px 50px rgba(var(--glow), 0.34),
+        0 10px 0 var(--primary-dark),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
     }
-    @keyframes waveMove { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-
-    .floating-books {
-      position: absolute; left: 0; right: 0; top: -54px; height: 96px;
-      pointer-events: none; z-index: 3;
-    }
-    .stylized-book {
+    .book-spine {
       position: absolute;
-      border-radius: 5px;
+      left: 50%; top: 4px; bottom: 4px; width: 10px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0.28));
+      z-index: 6;
+      pointer-events: none;
+    }
+    .book-page-left, .book-page-right {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
       background: #ffffff;
-      border-left: 8px solid #4b5563;
-      box-shadow: 0 7px 14px rgba(0, 0, 0, 0.16);
-      transform-origin: center bottom;
-      animation: floatBook 3.6s ease-in-out infinite;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.12);
     }
-    .sb-1 { left: 9%; top: 14px; width: 30px; height: 42px; animation-delay: 0s; --tilt: -7deg; }
-    .sb-2 { left: 27%; top: -18px; width: 38px; height: 54px; animation-delay: 0.5s; --tilt: 5deg; }
-    .sb-3 { left: 48%; top: 20px; width: 26px; height: 36px; animation-delay: 1.0s; --tilt: -4deg; }
-    .sb-4 { left: 67%; top: -14px; width: 42px; height: 58px; animation-delay: 1.5s; --tilt: 6deg; }
-    .sb-5 { left: 84%; top: 10px; width: 32px; height: 46px; animation-delay: 2.0s; --tilt: -6deg; }
-    @keyframes floatBook {
-      0%, 100% { transform: translateY(4px) rotate(var(--tilt, 0deg)); }
-      50% { transform: translateY(-6px) rotate(calc(var(--tilt, 0deg) * -0.6)); }
+    .book-page-left img, .book-page-right img, .flip-leaf img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
-
-    .wave-box {
-      position: relative; z-index: 4;
+    .page-caption {
+      position: absolute; left: 6px; right: 6px; bottom: 6px;
+      padding: 3px 6px; border-radius: 7px;
+      background: rgba(20, 14, 18, 0.68);
+      color: #fff; font-size: 10px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      backdrop-filter: blur(6px);
+    }
+    .flip-leaf {
+      position: absolute;
+      top: 10px; bottom: 10px;
+      left: calc(50% + 3px);
+      width: calc(50% - 13px);
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 5;
+      box-shadow: 8px 10px 22px rgba(0, 0, 0, 0.24);
+      animation: pageTurn var(--flip-speed) cubic-bezier(0.35, 0.08, 0.22, 0.96) infinite;
+    }
+    @keyframes pageTurn {
+      0% { transform: rotateY(0deg); }
+      12% { transform: rotateY(-18deg); }
+      76% { transform: rotateY(-168deg); }
+      88% { transform: rotateY(-180deg); }
+      100% { transform: rotateY(-180deg); }
+    }
+    .loader-hud {
+      width: min(320px, 86vw);
       background: var(--glass-strong);
       backdrop-filter: blur(26px) saturate(190%);
       -webkit-backdrop-filter: blur(26px) saturate(190%);
       border: 1px solid var(--glass-border);
-      padding: 18px 26px; border-radius: 24px; text-align: center;
+      padding: 16px 20px;
+      border-radius: 22px;
+      text-align: center;
       box-shadow: 0 12px 30px rgba(var(--glow), 0.16);
     }
-    .wave-pct { font-size: 40px; font-weight: 700; color: var(--primary); line-height: 1; }
-    .wave-sub { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+    .loader-pct { font-size: 36px; font-weight: 700; color: var(--primary); line-height: 1; }
+    .loader-bar { height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 16%, transparent); overflow: hidden; margin-top: 10px; }
+    .loader-fill { height: 100%; width: 0%; background: var(--primary); border-radius: 999px; transition: width 0.28s ease; }
+    .loader-sub { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -397,23 +430,19 @@
   </div>
 
   <div class="modal" id="waveModal">
-    <div class="wave-stage" id="waveStage">
-      <div class="wave-layer">
-        <div class="floating-books" aria-hidden="true">
-          <div class="stylized-book sb-1"></div>
-          <div class="stylized-book sb-2"></div>
-          <div class="stylized-book sb-3"></div>
-          <div class="stylized-book sb-4"></div>
-          <div class="stylized-book sb-5"></div>
+    <div class="loader-stage" id="loaderStage">
+      <div class="book-3d-wrap">
+        <div class="book-3d">
+          <div class="book-spine"></div>
+          <div class="book-page-left" id="pageLeft"></div>
+          <div class="book-page-right" id="pageRight"></div>
+          <div class="flip-leaf" id="flipLeaf"></div>
         </div>
-        <svg class="wave-svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
-          <path d="M0,62 C150,24 300,100 450,62 C600,24 750,100 900,62 C1050,24 1140,82 1200,62 L1200,120 L0,120 Z"></path>
-        </svg>
-        <div class="wave-body"></div>
       </div>
-      <div class="wave-box">
-        <div class="wave-pct" id="wavePct">0%</div>
-        <div class="wave-sub" id="waveSub">Analisi approfondita delle coste…</div>
+      <div class="loader-hud">
+        <div class="loader-pct" id="wavePct">0%</div>
+        <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+        <div class="loader-sub" id="waveSub">Analisi approfondita delle coste…</div>
       </div>
     </div>
   </div>
@@ -425,7 +454,7 @@
     </div>
     <div class="panel">
       <div class="card">
-        <h3>Aspetto e onda</h3>
+        <h3>Aspetto e sfoglia</h3>
         <div class="palette" id="palette">
           <button type="button" class="swatch" data-c="#6b152d" style="background:#6b152d;"></button>
           <button type="button" class="swatch" data-c="#b62436" style="background:#b62436;"></button>
@@ -433,11 +462,11 @@
           <button type="button" class="swatch" data-c="#2c6e49" style="background:#2c6e49;"></button>
           <button type="button" class="swatch" data-c="#8c5319" style="background:#8c5319;"></button>
         </div>
-        <label class="lbl" for="waveSel">Velocità onda</label>
+        <label class="lbl" for="waveSel">Velocità sfoglia 3D</label>
         <select id="waveSel">
-          <option value="7">Lenta</option>
-          <option value="4.5">Media</option>
-          <option value="2.2">Veloce</option>
+          <option value="8.5">Molto lenta</option>
+          <option value="5.2">Calma</option>
+          <option value="3.4">Media</option>
         </select>
       </div>
 
@@ -527,7 +556,7 @@
     const normText = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 
     let settings = {
-      accent: '#6b152d', waveSpeed: 4.5, lang: 'ita', sort: 'recent',
+      accent: '#6b152d', waveSpeed: 5.2, lang: 'ita', sort: 'recent',
       density: 'standard', maxShots: 80, sound: true, notif: false,
       ...read(KEY_SET, {})
     };
@@ -537,6 +566,7 @@
     if (!Array.isArray(review)) review = [];
 
     let shots = [], stream = null, track = null, torch = false, mode = 'costa', qr = null, timer = null, lastSig = null;
+    let flipTimer = null, flipIndex = 0, flipImages = [];
     const queryCache = new Map();
 
     function hexToRgb(hex) {
@@ -576,6 +606,73 @@
       $('shotFill').style.width = `${(cur / max) * 100}%`;
     }
 
+    function makeFallbackDataUrl(title) {
+      const c = document.createElement('canvas');
+      c.width = 240; c.height = 360;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = settings.accent || '#6b152d';
+      ctx.fillRect(0, 0, 240, 360);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(18, 18, 204, 324);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 22px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const label = String(title || 'Libro').slice(0, 22);
+      ctx.fillText(label, 120, 180, 184);
+      return c.toDataURL('image/png');
+    }
+
+    function buildFlipImages(extraShots = []) {
+      const list = [];
+      for (const s of extraShots) {
+        if (s) list.push({ src: s, label: 'Scansione' });
+      }
+      for (const b of books) {
+        const u = normUrl(b.copertina);
+        if (u) list.push({ src: u, label: b.titolo || 'Libro' });
+      }
+      if (!list.length) {
+        list.push({ src: makeFallbackDataUrl('La Mia Libreria'), label: 'Libreria' });
+      }
+      return list;
+    }
+
+    function setPageContent(el, item) {
+      if (!el || !item) return;
+      el.innerHTML = `<img src="${esc(item.src)}" alt="${esc(item.label)}"><div class="page-caption">${esc(item.label)}</div>`;
+    }
+
+    function startBookFlipper(extraShots = []) {
+      stopBookFlipper();
+      flipImages = buildFlipImages(extraShots);
+      flipIndex = 0;
+      const updatePages = () => {
+        const cur = flipImages[flipIndex % flipImages.length];
+        const next = flipImages[(flipIndex + 1) % flipImages.length];
+        const after = flipImages[(flipIndex + 2) % flipImages.length];
+        setPageContent($('pageLeft'), cur);
+        setPageContent($('flipLeaf'), next);
+        setPageContent($('pageRight'), after);
+        flipIndex++;
+      };
+      updatePages();
+      const speedMs = Math.max(2400, (Number(settings.waveSpeed) || 5.2) * 1000);
+      flipTimer = setInterval(updatePages, speedMs);
+    }
+
+    function stopBookFlipper() {
+      clearInterval(flipTimer);
+      flipTimer = null;
+    }
+
+    function setLoaderProgress(pct, sub) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      $('wavePct').textContent = `${clamped}%`;
+      $('loaderFill').style.width = `${clamped}%`;
+      if (sub) $('waveSub').textContent = sub;
+    }
+
     function beep() {
       if (!settings.sound) return;
       try {
@@ -599,7 +696,7 @@
     function applyTheme() {
       document.documentElement.style.setProperty('--primary', settings.accent);
       document.documentElement.style.setProperty('--glow', hexToRgb(settings.accent));
-      document.documentElement.style.setProperty('--wave-speed', `${settings.waveSpeed}s`);
+      document.documentElement.style.setProperty('--flip-speed', `${settings.waveSpeed}s`);
       document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.c.toLowerCase() === settings.accent.toLowerCase()));
     }
 
@@ -993,9 +1090,8 @@
       if (!shots.length) return;
       const queue = [...shots]; shots = [];
       updateShotBar();
-      $('waveStage').style.setProperty('--pct', '0%');
-      $('wavePct').textContent = '0%';
-      $('waveSub').textContent = `Preparazione OCR (${queue.length} foto)…`;
+      setLoaderProgress(0, `Preparazione OCR (${queue.length} foto)…`);
+      startBookFlipper(queue);
       $('waveModal').classList.add('active');
 
       const ocrLang = settings.lang === 'auto' ? 'ita+eng' : settings.lang;
@@ -1014,9 +1110,7 @@
         for (let s = 0; s < NUM_STRISCE; s++) {
           doneSteps++;
           const pct = Math.min(99, Math.round((doneSteps / totalSteps) * 100));
-          $('wavePct').textContent = `${pct}%`;
-          $('waveSub').textContent = `Foto ${i + 1}/${queue.length} · Costa ${s + 1}/${NUM_STRISCE} · Trovati ${added}`;
-          $('waveStage').style.setProperty('--pct', `${pct}%`);
+          setLoaderProgress(pct, `Foto ${i + 1}/${queue.length} · Costa ${s + 1}/${NUM_STRISCE} · Trovati ${added}`);
 
           const sx = Math.max(0, s * step - pad);
           const sw = Math.min(img.width - sx, step + pad * 2);
@@ -1054,6 +1148,7 @@
               books.unshift(hit);
               added++;
               saveAll();
+              flipImages = buildFlipImages(queue);
             }
           } else if (bestHint && bestHint.length >= 6 && !review.some(r => normText(r.suggerimento) === normText(bestHint))) {
             const thumb = document.createElement('canvas');
@@ -1067,11 +1162,13 @@
       }
 
       await worker.terminate();
-      $('wavePct').textContent = '100%';
-      $('waveSub').textContent = `Completato: ${added} nuovi libri`;
-      $('waveStage').style.setProperty('--pct', '100%');
+      setLoaderProgress(100, `Completato: ${added} nuovi libri`);
       saveAll();
-      setTimeout(() => { $('waveModal').classList.remove('active'); notifyDone(`Trovati ${added} nuovi libri (${reviewed} da controllare).`); }, 500);
+      setTimeout(() => {
+        stopBookFlipper();
+        $('waveModal').classList.remove('active');
+        notifyDone(`Trovati ${added} nuovi libri (${reviewed} da controllare).`);
+      }, 650);
     }
 
     const hideModals = () => document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
