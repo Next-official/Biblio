@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>La Mia Libreria</title>
+  <title>Biblio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -283,37 +283,30 @@
 
     #waveModal {
       background:
-        radial-gradient(circle at 50% 42%, rgba(var(--glow), 0.14) 0%, rgba(var(--glow), 0.04) 52%, rgba(246, 244, 245, 0.78) 100%);
+        radial-gradient(circle at 50% 42%, rgba(var(--glow), 0.16) 0%, rgba(var(--glow), 0.05) 52%, rgba(246, 244, 245, 0.84) 100%);
       backdrop-filter: blur(36px) saturate(175%);
       -webkit-backdrop-filter: blur(36px) saturate(175%);
     }
     .loader-stage {
       position: relative;
       width: 100%; height: 100%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
-      padding: 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      padding: 16px;
       overflow: hidden;
     }
     .ibooks-curl-frame {
       position: relative;
-      width: min(370px, 92vw);
-      aspect-ratio: 3 / 2;
-      border-radius: 20px;
-      padding: 6px;
-      background:
-        linear-gradient(135deg, rgba(255, 255, 255, 0.65), rgba(var(--glow), 0.16) 45%, rgba(255, 255, 255, 0.35));
-      box-shadow:
-        0 20px 44px rgba(var(--glow), 0.14),
-        0 6px 18px rgba(0, 0, 0, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85);
-      -webkit-mask-image: radial-gradient(ellipse 99% 99% at 50% 50%, #000 92%, rgba(0,0,0,0.55) 98%, transparent 100%);
-      mask-image: radial-gradient(ellipse 99% 99% at 50% 50%, #000 92%, rgba(0,0,0,0.55) 98%, transparent 100%);
+      width: min(470px, 99vw);
+      aspect-ratio: 470 / 360;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     #ibooksCanvas {
       width: 100%;
       height: 100%;
-      border-radius: 15px;
       display: block;
+      will-change: transform;
     }
     .loader-hud {
       position: relative;
@@ -336,7 +329,7 @@
 </head>
 <body>
   <header>
-    <h1>La Mia Libreria</h1>
+    <h1>Libreria</h1>
     <div class="stats" id="stats">0 libri · 0 pag.</div>
   </header>
 
@@ -344,7 +337,7 @@
 
   <main>
     <div class="grid" id="grid"></div>
-    <div class="empty" id="empty">Nessun libro in libreria. Usa Cerca o Scatta.</div>
+    <div class="empty" id="empty">La tua Libreria è vuota. Cerca un titolo o scatta.</div>
   </main>
 
   <nav class="nav">
@@ -374,7 +367,7 @@
 
   <div class="modal" id="searchModal">
     <div class="modal-top">
-      <strong>Cerca un libro</strong>
+      <strong>Cerca un titolo</strong>
       <button class="close-btn" id="closeSearch">Chiudi</button>
     </div>
     <div class="panel">
@@ -389,7 +382,7 @@
 
   <div class="modal" id="reviewModal">
     <div class="modal-top">
-      <strong>Da controllare</strong>
+      <strong>Titoli da revisionare</strong>
       <button class="close-btn" id="closeReview">Chiudi</button>
     </div>
     <div class="panel" id="reviewList"></div>
@@ -419,31 +412,31 @@
     </div>
     <div class="cam-bottom">
       <div id="camStatus" style="text-align:center;font-weight:600;color:var(--primary);">0 foto</div>
-      <button class="btn btn-secondary" id="torchBtn">TORCIA</button>
+      <button class="btn btn-secondary" id="torchBtn">attiva torcia</button>
     </div>
   </div>
 
   <div class="modal" id="waveModal">
     <div class="loader-stage" id="loaderStage">
       <div class="ibooks-curl-frame">
-        <canvas id="ibooksCanvas" width="740" height="494"></canvas>
+        <canvas id="ibooksCanvas" width="940" height="720"></canvas>
       </div>
       <div class="loader-hud">
         <div class="loader-pct" id="wavePct">0%</div>
         <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
-        <div class="loader-sub" id="waveSub">Analisi approfondita delle coste…</div>
+        <div class="loader-sub" id="waveSub">Analisi approfondita delle foto...</div>
       </div>
     </div>
   </div>
 
   <div class="modal" id="settingsModal">
     <div class="modal-top">
-      <strong>Impostazioni</strong>
+      <strong>Opzioni</strong>
       <button class="close-btn" id="closeSettings">Chiudi</button>
     </div>
     <div class="panel">
       <div class="card">
-        <h3>Aspetto e sfoglia</h3>
+        <h3>Aspetto e animazioni</h3>
         <div class="palette" id="palette">
           <button type="button" class="swatch" data-c="#6b152d" style="background:#6b152d;"></button>
           <button type="button" class="swatch" data-c="#b62436" style="background:#b62436;"></button>
@@ -451,17 +444,17 @@
           <button type="button" class="swatch" data-c="#2c6e49" style="background:#2c6e49;"></button>
           <button type="button" class="swatch" data-c="#8c5319" style="background:#8c5319;"></button>
         </div>
-        <label class="lbl" for="waveSel">Velocità curl iBooks</label>
+        <label class="lbl" for="waveSel">Velocità Curl del caricamento</label>
         <select id="waveSel">
           <option value="8.8">Molto lenta</option>
-          <option value="5.8">Calma</option>
+          <option value="5.8">Lenta</option>
           <option value="3.8">Media</option>
         </select>
       </div>
 
       <div class="card">
         <h3>Catalogazione e scanner</h3>
-        <label class="lbl" for="langSel">Lingua predefinita</label>
+        <label class="lbl" for="langSel">Lingua preferita</label>
         <select id="langSel">
           <option value="ita">Italiano</option>
           <option value="eng">English</option>
@@ -470,54 +463,54 @@
           <option value="deu">Deutsch</option>
           <option value="auto">Automatico</option>
         </select>
-        <label class="lbl" for="sortSel">Ordina libreria</label>
+        <label class="lbl" for="sortSel">Ordine libreria</label>
         <select id="sortSel">
           <option value="recent">Aggiunti di recente</option>
           <option value="title">Titolo (A–Z)</option>
           <option value="author">Autore (A–Z)</option>
           <option value="pages">Numero di pagine</option>
         </select>
-        <label class="lbl" for="densitySel">Griglia copertine</label>
+        <label class="lbl" for="densitySel">Griglia libreria</label>
         <select id="densitySel">
           <option value="standard">Normale</option>
           <option value="compact">Compatta</option>
         </select>
-        <label class="lbl" for="shotsSel">Massimo foto per scansione</label>
+        <label class="lbl" for="shotsSel">Limite foto per scansione</label>
         <select id="shotsSel">
-          <option value="20">20 foto</option>
-          <option value="40">40 foto</option>
-          <option value="60">60 foto</option>
-          <option value="80">80 foto</option>
+          <option value="20">20</option>
+          <option value="40">40</option>
+          <option value="60">60</option>
+          <option value="80">80 (predefinito)</option>
         </select>
-        <label class="check-row"><input type="checkbox" id="soundChk"><span>Suono a fine scansione</span></label>
+        <label class="check-row"><input type="checkbox" id="soundChk"><span>Suono di fine scansione</span></label>
         <label class="check-row"><input type="checkbox" id="notifChk"><span>Notifiche del browser</span></label>
       </div>
 
       <div class="card">
-        <h3>Dati e manutenzione</h3>
+        <h3>Gestione dei dati</h3>
         <div id="summary" style="font-size:13px;"></div>
-        <button class="btn btn-primary" id="reloadBtn">Ricarica copertine e pagine</button>
+        <button class="btn btn-primary" id="reloadBtn">Ricarica informazioni</button>
         <div class="row">
-          <button class="btn btn-secondary" id="expJson" style="flex:1;">Esporta JSON</button>
-          <button class="btn btn-secondary" id="expCsv" style="flex:1;">Esporta CSV</button>
+          <button class="btn btn-secondary" id="expJson" style="flex:1;">esporta JSON</button>
+          <button class="btn btn-secondary" id="expCsv" style="flex:1;">esporta CSV</button>
         </div>
         <label class="lbl" for="impModeSel">Importazione backup</label>
         <select id="impModeSel">
-          <option value="merge">Unisci ai libri presenti</option>
+          <option value="merge">Unisci ai libri presenti (consigliato)</option>
           <option value="replace">Sostituisci libreria</option>
         </select>
         <input type="file" id="impFile" accept=".json,application/json" hidden>
         <button class="btn btn-secondary" id="impJson">Importa JSON</button>
         <div class="maint-row">
-          <div><strong>Duplicati</strong><div class="maint-sub">Rimuove titoli uguali.</div></div>
+          <div><strong>Duplicati</strong><div class="maint-sub">Rimuove titoli uguali</div></div>
           <button class="btn btn-secondary" id="dedupeBtn">Pulisci</button>
         </div>
         <div class="maint-row">
-          <div><strong>Da controllare</strong><div class="maint-sub">Svuota la lista.</div></div>
+          <div><strong>Da revisionare</strong><div class="maint-sub">Svuota la lista di titoli da revisionare</div></div>
           <button class="btn btn-secondary" id="clearRevBtn">Svuota</button>
         </div>
         <div class="maint-row">
-          <div><strong>Elimina libreria</strong><div class="maint-sub">Cancella i libri locali.</div></div>
+          <div><strong>Elimina libreria</strong><div class="maint-sub">Cancella tutta la libreria locale</div></div>
           <button class="btn btn-danger" id="wipeBtn">Elimina</button>
         </div>
       </div>
@@ -535,17 +528,24 @@
     const KEY_REV = 'mia_libreria_review_v9';
     const KEY_SET = 'mia_libreria_settings_v3';
     const NUM_STRISCE = 8;
-    const OVERLAP_RATIO = 0.30;
-    const STOPWORDS = new Set(['edizione', 'edizioni', 'nuova', 'volume', 'vol', 'libro', 'romanzo', 'storia', 'mondadori', 'einaudi', 'feltrinelli', 'rizzoli', 'bompiani', 'adelphi', 'garzanti', 'tascabili', 'oscar', 'newton', 'compton', 'laterza', 'mulino', 'sellerio', 'saggiatore', 'bur', 'the', 'and', 'for', 'with', 'di', 'del', 'della', 'dei', 'degli', 'nel', 'nella', 'con', 'per', 'una', 'uno', 'il', 'lo', 'la', 'i', 'gli', 'le', 'un']);
+    const OVERLAP_RATIO = 0.28;
+    const STOPWORDS = new Set(['edizione', 'edizioni', 'nuova', 'volume', 'vol', 'libro', 'romanzo', 'storia', 'mondadori', 'einaudi', 'feltrinelli', 'rizzoli', 'bompiani', 'adelphi', 'garzanti', 'tascabili', 'oscar', 'newton', 'compton', 'laterza', 'mulino', 'sellerio', 'saggiatore', 'bur', 'the', 'and', 'for', 'with', 'di', 'del', 'della', 'dei', 'degli', 'nel', 'nella', 'con', 'per', 'una', 'uno', 'il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'isbn', 'euro', 'eur', 'prezzo']);
 
-    const SPARKLES = [
-      { ox: -0.06, oy: 0.18, r: 6.5, phase: 0.0, speed: 1.4 },
-      { ox: 0.05,  oy: 0.34, r: 4.5, phase: 1.1, speed: 1.9 },
-      { ox: -0.03, oy: 0.50, r: 7.5, phase: 2.2, speed: 1.2 },
-      { ox: 0.08,  oy: 0.64, r: 5.0, phase: 3.3, speed: 1.7 },
-      { ox: -0.05, oy: 0.78, r: 6.0, phase: 4.4, speed: 1.5 },
-      { ox: 0.04,  oy: 0.26, r: 4.0, phase: 5.1, speed: 2.1 },
-      { ox: -0.02, oy: 0.88, r: 5.5, phase: 5.9, speed: 1.6 }
+    const ORBIT_SPARKLES = [
+      { angle: -2.85, distX: 1.24, distY: 1.12, r: 13.0, phase: 0.0, speed: 1.7, drift: 15 },
+      { angle: -2.35, distX: 1.14, distY: 1.32, r: 9.5,  phase: 0.8, speed: 2.4, drift: 13 },
+      { angle: -1.85, distX: 0.82, distY: 1.38, r: 14.5, phase: 1.5, speed: 1.5, drift: 17 },
+      { angle: -1.32, distX: 0.96, distY: 1.36, r: 10.5, phase: 2.2, speed: 2.1, drift: 14 },
+      { angle: -0.78, distX: 1.22, distY: 1.24, r: 13.5, phase: 2.9, speed: 1.8, drift: 16 },
+      { angle: -0.25, distX: 1.31, distY: 0.88, r: 15.5, phase: 3.6, speed: 1.4, drift: 18 },
+      { angle:  0.28, distX: 1.26, distY: 1.08, r: 10.0, phase: 4.3, speed: 2.3, drift: 13 },
+      { angle:  0.80, distX: 1.16, distY: 1.34, r: 13.5, phase: 5.0, speed: 1.6, drift: 16 },
+      { angle:  1.34, distX: 0.78, distY: 1.39, r: 9.5,  phase: 5.7, speed: 2.5, drift: 14 },
+      { angle:  1.88, distX: 1.04, distY: 1.34, r: 14.0, phase: 6.4, speed: 1.5, drift: 17 },
+      { angle:  2.42, distX: 1.23, distY: 1.16, r: 10.5, phase: 7.1, speed: 2.2, drift: 14 },
+      { angle:  2.95, distX: 1.31, distY: 0.76, r: 13.5, phase: 7.8, speed: 1.8, drift: 16 },
+      { angle: -1.58, distX: 0.25, distY: 1.32, r: 11.5, phase: 8.5, speed: 2.0, drift: 15 },
+      { angle:  1.56, distX: 0.22, distY: 1.31, r: 12.0, phase: 9.2, speed: 1.9, drift: 15 }
     ];
 
     const $ = id => document.getElementById(id);
@@ -615,36 +615,65 @@
     }
 
     function buildFlipSources(extraShots = []) {
-      const owned = [];
+      const list = [];
       for (const b of books) {
         const u = normUrl(b.copertina);
-        if (u && !owned.includes(u)) owned.push(u);
+        if (u && !list.includes(u)) list.push(u);
       }
-      if (owned.length) return owned;
-      return extraShots.filter(Boolean);
+      for (const s of extraShots) {
+        if (s && !list.includes(s)) list.push(s);
+      }
+      return list;
     }
 
     function preloadFlipPages(extraShots = []) {
       const sources = buildFlipSources(extraShots);
-      const existingBySrc = new Map(preloadedPages.map(p => [p.src, p.img]));
+      const existingBySrc = new Map(preloadedPages.map(p => [p.src, p]));
       const nextList = [];
       for (const src of sources) {
         if (existingBySrc.has(src)) {
-          nextList.push({ src, img: existingBySrc.get(src) });
+          nextList.push(existingBySrc.get(src));
           continue;
         }
         const im = new Image();
         im.crossOrigin = 'anonymous';
         const entry = { src, img: im, ready: false };
-        im.onload = () => { if (im.naturalWidth >= 5) entry.ready = true; };
+        im.onload = async () => {
+          try { if (im.decode) await im.decode(); } catch {}
+          if (im.naturalWidth >= 5) entry.ready = true;
+        };
         im.src = src;
         nextList.push(entry);
       }
       preloadedPages = nextList;
     }
 
-    function drawCoverFit(ctx, entry, x, y, w, h) {
-      if (!entry || !entry.img || !(entry.ready || entry.img.naturalWidth >= 5)) return;
+    function drawPlaceholderPage(ctx, x, y, w, h, pageNum) {
+      const g = ctx.createLinearGradient(x, y, x, y + h);
+      g.addColorStop(0, '#fcfaf7');
+      g.addColorStop(1, '#efeae3');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.fillStyle = `rgba(${hexToRgb(settings.accent)}, 0.14)`;
+      const margin = w * 0.14;
+      for (let i = 0; i < 9; i++) {
+        const lw = (i === 0 ? 0.55 : i === 8 ? 0.42 : 0.72) * (w - margin * 2);
+        ctx.beginPath();
+        ctx.roundRect(x + margin, y + h * (0.22 + i * 0.065), lw, 5, 3);
+        ctx.fill();
+      }
+      ctx.fillStyle = `rgba(${hexToRgb(settings.accent)}, 0.35)`;
+      ctx.font = '600 13px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(pageNum), x + w * 0.5, y + h * 0.92);
+    }
+
+    function drawCoverFit(ctx, entry, x, y, w, h, fallbackNum = 1) {
+      if (!entry || !entry.img || !(entry.ready || entry.img.naturalWidth >= 5)) {
+        drawPlaceholderPage(ctx, x, y, w, h, fallbackNum);
+        return;
+      }
       entry.ready = true;
       const img = entry.img;
       const ir = img.naturalWidth / img.naturalHeight;
@@ -660,15 +689,24 @@
       ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
     }
 
-    function drawStar4(ctx, x, y, r, alpha) {
+    function drawStylizedSparkle(ctx, x, y, r, alpha, rot) {
       ctx.save();
       ctx.translate(x, y);
+      ctx.rotate(rot);
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.92)';
-      ctx.shadowBlur = r * 1.6;
+
+      const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.35);
+      halo.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+      halo.addColorStop(0.45, `rgba(${hexToRgb(settings.accent)}, 0.42)`);
+      halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = halo;
       ctx.beginPath();
-      const inner = r * 0.24;
+      ctx.arc(0, 0, r * 2.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      const inner = r * 0.2;
       for (let i = 0; i < 8; i++) {
         const rad = i % 2 === 0 ? r : inner;
         const ang = (i * Math.PI) / 4;
@@ -679,19 +717,35 @@
       }
       ctx.closePath();
       ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
-    function drawSparkles(ctx, foldX, by, bh, now) {
+    function drawPerimeterSparkles(ctx, cx, cy, halfW, halfH, now) {
       const sec = now * 0.001;
-      for (let i = 0; i < SPARKLES.length; i++) {
-        const s = SPARKLES[i];
+      for (let i = 0; i < ORBIT_SPARKLES.length; i++) {
+        const s = ORBIT_SPARKLES[i];
         const pulse = 0.5 + 0.5 * Math.sin(sec * s.speed + s.phase);
-        const sx = foldX + s.ox * 120;
-        const sy = by + s.oy * bh + Math.sin(sec * 1.1 + s.phase) * 5;
-        const radius = s.r * (0.65 + pulse * 0.55);
-        drawStar4(ctx, sx, sy, radius, 0.35 + pulse * 0.65);
+        const orbitAngle = s.angle + Math.sin(sec * 1.15 + s.phase) * 0.26;
+        const sx = cx + Math.cos(orbitAngle) * halfW * s.distX + Math.cos(sec * 1.9 + s.phase) * s.drift;
+        const sy = cy + Math.sin(orbitAngle) * halfH * s.distY + Math.sin(sec * 2.2 + s.phase) * s.drift;
+        const radius = s.r * (0.68 + pulse * 0.62);
+        const rot = sec * 0.65 * (i % 2 === 0 ? 1 : -1) + s.phase;
+        drawStylizedSparkle(ctx, sx, sy, radius, 0.45 + pulse * 0.55, rot);
       }
+    }
+
+    function wildWhipEase(t) {
+      if (t < 0.22) return Math.pow(t / 0.22, 1.8) * 0.14;
+      if (t < 0.68) {
+        const u = (t - 0.22) / 0.46;
+        return 0.14 + (1 - Math.pow(1 - u, 3.2)) * 0.78;
+      }
+      const u = (t - 0.68) / 0.32;
+      return 0.92 + (1 - Math.pow(1 - u, 2)) * 0.08 + Math.sin(u * Math.PI * 2) * 0.025 * (1 - u);
     }
 
     function renderCurlFrame(now) {
@@ -699,106 +753,131 @@
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const W = canvas.width, H = canvas.height;
-      const period = Math.max(2800, (Number(settings.waveSpeed) || 5.8) * 1000);
+      const period = Math.max(2000, (Number(settings.waveSpeed) || 5.8) * 850);
       const elapsed = Math.max(0, now - curlStart);
       const cycle = Math.floor(elapsed / period);
       const t = (elapsed % period) / period;
 
       ctx.clearRect(0, 0, W, H);
 
-      const padX = 14, padY = 12;
-      const bx = padX, by = padY, bw = W - padX * 2, bh = H - padY * 2;
+      const shakeX = Math.sin(now * 0.021) * Math.sin(t * Math.PI) * 5.5;
+      const shakeY = Math.cos(now * 0.029) * Math.sin(t * Math.PI) * 3.8;
+      const bookTilt = Math.sin(t * Math.PI * 2) * 0.032;
+
+      const cx = W * 0.5 + shakeX, cy = H * 0.52 + shakeY;
+      const bookW = W * 0.66;
+      const bookH = H * 0.56;
+      const bx = cx - bookW * 0.5;
+      const by = cy - bookH * 0.5;
+      const pageW = bookW * 0.5;
+
+      drawPerimeterSparkles(ctx, W * 0.5, H * 0.52, bookW * 0.5, bookH * 0.5, now);
 
       ctx.save();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
-      ctx.beginPath();
-      ctx.roundRect(bx - 5, by + 6, bw + 10, bh, 14);
-      ctx.fill();
+      ctx.translate(cx, cy);
+      ctx.rotate(bookTilt);
+      ctx.translate(-cx, -cy);
 
-      ctx.fillStyle = 'rgba(var(--glow), 0.14)';
+      ctx.save();
+      ctx.shadowColor = `rgba(${hexToRgb(settings.accent)}, 0.28)`;
+      ctx.shadowBlur = 34;
+      ctx.shadowOffsetY = 16;
+      ctx.fillStyle = settings.accent;
       ctx.beginPath();
-      ctx.roundRect(bx - 2, by + 3, bw + 4, bh, 13);
+      ctx.roundRect(bx - 12, by - 9, bookW + 24, bookH + 20, 18);
       ctx.fill();
+      ctx.restore();
 
-      ctx.fillStyle = '#f5f2ef';
+      ctx.fillStyle = '#e6dfd7';
       ctx.beginPath();
-      ctx.roundRect(bx, by, bw, bh, 12);
+      ctx.roundRect(bx - 5, by - 3, bookW + 10, bookH + 9, 14);
       ctx.fill();
-      ctx.clip();
 
       const readyPages = preloadedPages.filter(p => p.ready || p.img.naturalWidth >= 5);
-      let foldX = bx + bw * 0.5;
-      if (readyPages.length) {
-        const idx = (curlPageIdx + cycle) % readyPages.length;
-        const nextIdx = (idx + 1) % readyPages.length;
-        const curEntry = readyPages[idx];
-        const nextEntry = readyPages[nextIdx];
+      const getEntry = offset => readyPages.length ? readyPages[(curlPageIdx + cycle * 2 + offset) % readyPages.length] : null;
 
-        const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
-        foldX = bx + bw * (1.06 - ease * 1.14);
-        const curve = Math.sin(ease * Math.PI) * 28;
-        const tilt = -0.11 + Math.sin(ease * Math.PI) * 0.05;
+      const leftCurrent = getEntry(0);
+      const rightCurrent = getEntry(1);
+      const leftNext = getEntry(2);
+      const rightNext = getEntry(3);
 
-        drawCoverFit(ctx, nextEntry, bx, by, bw, bh);
+      const ease = wildWhipEase(t);
+      const lift = Math.sin(Math.min(1, ease) * Math.PI);
+      const topFoldX = bx + bookW - Math.min(1.08, ease * 1.16) * bookW;
+      const botFoldX = bx + bookW - Math.max(0, ease * 0.88 - 0.04) * bookW;
+      const midFlutter = Math.sin(t * Math.PI * 5) * 18 * lift;
 
-        if (foldX > bx && foldX < bx + bw) {
-          const shGrad = ctx.createLinearGradient(foldX - 72, by, foldX + 12, by);
-          shGrad.addColorStop(0, 'rgba(0,0,0,0)');
-          shGrad.addColorStop(0.75, 'rgba(0,0,0,0.11)');
-          shGrad.addColorStop(1, 'rgba(0,0,0,0.20)');
-          ctx.fillStyle = shGrad;
-          ctx.fillRect(bx, by, bw, bh);
-        }
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bookW, bookH, 11);
+      ctx.clip();
 
+      drawCoverFit(ctx, leftCurrent, bx, by, pageW, bookH, cycle * 2 + 1);
+      drawCoverFit(ctx, rightNext, cx, by, pageW, bookH, cycle * 2 + 4);
+
+      const spineGrad = ctx.createLinearGradient(cx - 26, by, cx + 26, by);
+      spineGrad.addColorStop(0, 'rgba(0,0,0,0)');
+      spineGrad.addColorStop(0.46, 'rgba(0,0,0,0.18)');
+      spineGrad.addColorStop(0.5, 'rgba(0,0,0,0.30)');
+      spineGrad.addColorStop(0.54, 'rgba(255,255,255,0.24)');
+      spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = spineGrad;
+      ctx.fillRect(cx - 26, by, 52, bookH);
+
+      const edgeMidX = (topFoldX + botFoldX) * 0.5 + midFlutter;
+      if (Math.max(topFoldX, botFoldX, edgeMidX) > cx) {
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.lineTo(Math.max(bx, foldX), by);
-        ctx.quadraticCurveTo(foldX + curve + Math.tan(tilt) * bh * 0.5, by + bh * 0.5, Math.max(bx, foldX + Math.tan(tilt) * bh), by + bh);
-        ctx.lineTo(bx, by + bh);
+        ctx.moveTo(cx, by);
+        ctx.lineTo(topFoldX, by);
+        ctx.bezierCurveTo(
+          edgeMidX + lift * 38, by + bookH * 0.32,
+          edgeMidX - lift * 26, by + bookH * 0.72,
+          botFoldX, by + bookH
+        );
+        ctx.lineTo(cx, by + bookH);
         ctx.closePath();
         ctx.clip();
-        drawCoverFit(ctx, curEntry, bx, by, bw, bh);
+        drawCoverFit(ctx, rightCurrent, cx, by, pageW, bookH, cycle * 2 + 2);
         ctx.restore();
-
-        const backWidth = Math.min(bw * 0.42, Math.max(0, (bx + bw - foldX) * 0.62));
-        if (backWidth > 5) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(foldX, by);
-          ctx.lineTo(foldX + backWidth, by);
-          ctx.quadraticCurveTo(foldX + backWidth + curve * 0.4 + Math.tan(tilt) * bh * 0.4, by + bh * 0.5, foldX + backWidth + Math.tan(tilt) * bh, by + bh);
-          ctx.lineTo(foldX + Math.tan(tilt) * bh, by + bh);
-          ctx.closePath();
-          ctx.clip();
-
-          const backGrad = ctx.createLinearGradient(foldX, by, foldX + backWidth, by);
-          backGrad.addColorStop(0, 'rgba(226, 221, 217, 0.90)');
-          backGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.94)');
-          backGrad.addColorStop(0.75, 'rgba(238, 234, 230, 0.88)');
-          backGrad.addColorStop(1, 'rgba(215, 210, 206, 0.84)');
-          ctx.fillStyle = backGrad;
-          ctx.fillRect(bx, by, bw, bh);
-
-          ctx.save();
-          ctx.globalAlpha = 0.14;
-          ctx.translate(foldX + backWidth * 0.5, by + bh * 0.5);
-          ctx.scale(-0.72, 0.94);
-          drawCoverFit(ctx, curEntry, -bw * 0.35, -bh * 0.48, bw * 0.7, bh * 0.96);
-          ctx.restore();
-          ctx.restore();
-        }
       }
 
-      drawSparkles(ctx, foldX, by, bh, now);
+      if (lift > 0.02) {
+        const snapW = Math.max(18, lift * pageW * 1.05);
+        const snapLeft = edgeMidX - snapW * 0.72;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(topFoldX, by);
+        ctx.bezierCurveTo(
+          snapLeft - lift * 46, by + bookH * 0.28,
+          snapLeft + lift * 34, by + bookH * 0.68,
+          botFoldX, by + bookH
+        );
+        ctx.lineTo(botFoldX + snapW * 0.45, by + bookH);
+        ctx.quadraticCurveTo(edgeMidX + lift * 24, cy, topFoldX + snapW * 0.35, by);
+        ctx.closePath();
+        ctx.clip();
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        drawCoverFit(ctx, leftNext, Math.max(bx, snapLeft), by, snapW + 30, bookH, cycle * 2 + 3);
+
+        const whipSheen = ctx.createLinearGradient(snapLeft, by, edgeMidX + 20, by);
+        whipSheen.addColorStop(0, 'rgba(255,255,255,0.52)');
+        whipSheen.addColorStop(0.55, 'rgba(255,255,255,0.12)');
+        whipSheen.addColorStop(1, 'rgba(0,0,0,0.28)');
+        ctx.fillStyle = whipSheen;
+        ctx.fillRect(bx, by, bookW, bookH);
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(bx, by, bw, bh, 12);
+      ctx.roundRect(bx, by, bookW, bookH, 11);
       ctx.stroke();
 
       ctx.restore();
+      ctx.restore();
+
       curlRaf = requestAnimationFrame(renderCurlFrame);
     }
 
@@ -903,19 +982,23 @@
     function cleanOcrLine(raw) {
       const cleaned = String(raw || '')
         .replace(/[|_~`^*=<>[\]{}\\]/g, ' ')
+        .replace(/\b\d+\b/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
-      const words = cleaned.split(' ').filter(w => /[a-zA-ZÀ-ÿ0-9]{2,}/.test(w));
-      if (words.length === 0) return '';
-      const meaningful = words.filter(w => !STOPWORDS.has(w.toLowerCase()));
+      const words = cleaned.split(' ').filter(w => /^[a-zA-ZÀ-ÿ'-]{2,}$/.test(w));
+      if (!words.length) return '';
+      const meaningful = words.filter(w => w.length >= 3 && !STOPWORDS.has(w.toLowerCase()));
       if (!meaningful.length) return '';
+      if (meaningful.join('').length < 4) return '';
       return words.join(' ');
     }
 
     function buildOcrQueries(lines) {
       const valid = [];
       const seen = new Set();
-      for (const raw of lines) {
+      for (const lineObj of lines) {
+        if (typeof lineObj === 'object' && lineObj.confidence !== undefined && lineObj.confidence < 45) continue;
+        const raw = typeof lineObj === 'string' ? lineObj : lineObj.text;
         const c = cleanOcrLine(raw);
         const key = normText(c);
         if (c.length >= 4 && key && !seen.has(key)) {
@@ -923,15 +1006,16 @@
           valid.push(c);
         }
       }
-      const queries = [...valid.slice(0, 6)];
+      const queries = [];
       for (let i = 0; i < Math.min(valid.length - 1, 3); i++) {
         const pair = `${valid[i]} ${valid[i + 1]}`.trim();
-        if (pair.length <= 70 && !seen.has(normText(pair))) {
+        if (pair.length <= 65 && !seen.has(normText(pair))) {
           seen.add(normText(pair));
           queries.push(pair);
         }
       }
-      return queries.slice(0, 8);
+      for (const v of valid.slice(0, 5)) queries.push(v);
+      return queries.slice(0, 6);
     }
 
     function enhanceForOcr(canvas) {
@@ -940,7 +1024,7 @@
       const d = imgData.data;
       for (let i = 0; i < d.length; i += 4) {
         const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        const contrasted = Math.max(0, Math.min(255, (gray - 128) * 1.45 + 128));
+        const contrasted = Math.max(0, Math.min(255, (gray - 128) * 1.55 + 128));
         d[i] = d[i + 1] = d[i + 2] = contrasted;
       }
       ctx.putImageData(imgData, 0, 0);
@@ -957,7 +1041,7 @@
       const isIsbn = /^(97(8|9))?\d{9}[\dX]$/i.test(isbnClean);
       const langMap = { ita: 'it', eng: 'en', spa: 'es', fra: 'fr', deu: 'de' };
       const lr = !isIsbn && langMap[settings.lang] ? `&langRestrict=${langMap[settings.lang]}` : '';
-      const gbQuery = isIsbn ? `isbn:${isbnClean}` : trimmed;
+      const gbQuery = isIsbn ? `isbn:${isbnClean}` : (strictMatch ? `intitle:${trimmed}` : trimmed);
 
       const gb = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gbQuery)}&maxResults=${Math.min(limit, 20)}&printType=books${lr}`)
         .then(r => r.ok ? r.json() : null).catch(() => null);
@@ -980,7 +1064,7 @@
       if (items.length < 3 || isIsbn) {
         const olUrl = isIsbn
           ? `https://openlibrary.org/search.json?isbn=${encodeURIComponent(isbnClean)}&limit=${limit}`
-          : `https://openlibrary.org/search.json?q=${encodeURIComponent(trimmed)}&limit=${limit}`;
+          : (strictMatch ? `https://openlibrary.org/search.json?title=${encodeURIComponent(trimmed)}&limit=${limit}` : `https://openlibrary.org/search.json?q=${encodeURIComponent(trimmed)}&limit=${limit}`);
         const ol = await fetch(olUrl).then(r => r.ok ? r.json() : null).catch(() => null);
         for (const d of (ol?.docs || [])) {
           if (!d.title) continue;
@@ -999,19 +1083,20 @@
         }
       }
 
-      const tokens = key.split(' ').filter(w => w.length > 1);
+      const tokens = key.split(' ').filter(w => w.length > 2 && !STOPWORDS.has(w));
       items.forEach(item => {
         const titleNorm = normText(item.titolo);
         const authorNorm = normText(item.autore);
         const hay = `${titleNorm} ${authorNorm}`;
         let score = 0;
         if (isIsbn && item.isbn && item.isbn.replace(/[^0-9X]/gi, '') === isbnClean) score += 100;
-        if (titleNorm === key) score += 40;
-        else if (titleNorm.includes(key)) score += 20;
+        if (titleNorm === key) score += 50;
+        else if (titleNorm.includes(key)) score += 28;
         for (const t of tokens) {
-          if (titleNorm.includes(t)) score += 6;
-          else if (authorNorm.includes(t)) score += 4;
-          else if (hay.includes(t)) score += 2;
+          if (titleNorm.split(' ').includes(t)) score += 10;
+          else if (titleNorm.includes(t)) score += 6;
+          else if (authorNorm.split(' ').includes(t)) score += 7;
+          else if (hay.includes(t)) score += 3;
         }
         if (item.copertina) score += 2;
         if (item.pagine > 0) score += 1;
@@ -1019,13 +1104,19 @@
       });
 
       items.sort((a, b) => b._score - a._score);
-      if (strictMatch) {
-        const qTokens = tokens.filter(w => w.length > 2 && !STOPWORDS.has(w));
+      if (strictMatch && !isIsbn) {
         items = items.filter(c => {
-          if (!qTokens.length) return false;
+          if (!tokens.length) return false;
+          const titleNorm = normText(c.titolo);
           const hay = normText(`${c.titolo} ${c.autore}`);
-          const hits = qTokens.filter(t => hay.includes(t)).length;
-          return hits / qTokens.length >= 0.5;
+          const titleWords = new Set(titleNorm.split(' '));
+          const hayWords = new Set(hay.split(' '));
+          const exactHits = tokens.filter(t => hayWords.has(t)).length;
+          const titleHits = tokens.filter(t => titleWords.has(t) || (t.length >= 5 && titleNorm.includes(t))).length;
+          if (tokens.length === 1) {
+            return tokens[0].length >= 5 && (titleWords.has(tokens[0]) || titleNorm === tokens[0]);
+          }
+          return exactHits / tokens.length >= 0.65 && titleHits >= 1;
         });
       }
 
@@ -1214,7 +1305,8 @@
         saveB.onclick = async () => {
           const q = card.querySelector('input').value.trim();
           if (!q) return;
-          const hit = await matchSpineCatalog(q);
+          const hits = await searchCatalog(q, 3, false);
+          const hit = hits[0] || null;
           if (hit && !books.some(x => isSameBook(x, hit))) {
             if (!hit.pagine) hit.pagine = await fetchBookPages(hit);
             books.unshift(hit);
@@ -1233,43 +1325,52 @@
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } });
         $('video').srcObject = stream; track = stream.getVideoTracks()[0];
-        const c = document.createElement('canvas'), ctx = c.getContext('2d');
-        const loop = () => {
+        const c = document.createElement('canvas');
+        c.width = 32; c.height = 24;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        const snap = document.createElement('canvas');
+        const snapCtx = snap.getContext('2d');
+        let lastCheck = 0;
+
+        const loop = now => {
           if (mode !== 'costa' || !$('scannerModal').classList.contains('active')) return;
-          if ($('video').readyState === 4 && shots.length < settings.maxShots) {
-            c.width = 48; c.height = 36; ctx.drawImage($('video'), 0, 0, 48, 36);
-            const sig = ctx.getImageData(0, 0, 48, 36).data;
+          if (now - lastCheck >= 650 && $('video').readyState === 4 && shots.length < settings.maxShots) {
+            lastCheck = now;
+            ctx.drawImage($('video'), 0, 0, 32, 24);
+            const sig = ctx.getImageData(0, 0, 32, 24).data;
             let diff = 255;
             if (lastSig) {
               let s = 0, edgeDiff = 0;
+              const pxCount = sig.length / 4;
               for (let i = 0; i < sig.length; i += 4) {
                 const dRgb = (Math.abs(sig[i] - lastSig[i]) + Math.abs(sig[i + 1] - lastSig[i + 1]) + Math.abs(sig[i + 2] - lastSig[i + 2])) / 3;
                 s += dRgb;
                 if (dRgb > 22) edgeDiff++;
               }
-              const avgDiff = s / (sig.length / 4);
-              const changedRatio = edgeDiff / (sig.length / 4);
+              const avgDiff = s / pxCount;
+              const changedRatio = edgeDiff / pxCount;
               diff = avgDiff < 32 && changedRatio < 0.35 ? avgDiff : Math.max(avgDiff, changedRatio * 100);
             }
             if (diff >= 32) {
               lastSig = new Uint8ClampedArray(sig);
-              const snap = document.createElement('canvas');
-              snap.width = Math.min($('video').videoWidth || 1600, 1600);
-              snap.height = Math.round((($('video').videoHeight || 900) / ($('video').videoWidth || 1600)) * snap.width);
-              snap.getContext('2d').drawImage($('video'), 0, 0, snap.width, snap.height);
-              shots.push(snap.toDataURL('image/jpeg', 0.92));
+              const vw = $('video').videoWidth || 1440;
+              const vh = $('video').videoHeight || 810;
+              snap.width = Math.min(vw, 1440);
+              snap.height = Math.round((vh / vw) * snap.width);
+              snapCtx.drawImage($('video'), 0, 0, snap.width, snap.height);
+              shots.push(snap.toDataURL('image/jpeg', 0.88));
               $('camStatus').textContent = `${shots.length}/${settings.maxShots} foto`;
               updateShotBar();
             }
           }
-          timer = setTimeout(loop, 650);
+          timer = requestAnimationFrame(loop);
         };
-        timer = setTimeout(loop, 500);
+        timer = requestAnimationFrame(loop);
       } catch { $('camStatus').textContent = 'Fotocamera non disponibile.'; }
     }
 
     function stopCam() {
-      clearTimeout(timer);
+      if (timer) { cancelAnimationFrame(timer); timer = null; }
       if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; track = null; torch = false; }
     }
 
@@ -1290,7 +1391,14 @@
       let doneSteps = 0;
 
       for (let i = 0; i < queue.length; i++) {
-        const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = queue[i]; });
+        const img = await new Promise(res => {
+          const im = new Image();
+          im.onload = async () => {
+            try { if (im.decode) await im.decode(); } catch {}
+            res(im);
+          };
+          im.src = queue[i];
+        });
         const step = img.width / NUM_STRISCE;
         const pad = step * OVERLAP_RATIO;
 
@@ -1298,6 +1406,8 @@
           doneSteps++;
           const pct = Math.min(99, Math.round((doneSteps / totalSteps) * 100));
           setLoaderProgress(pct, `Foto ${i + 1}/${queue.length} · Costa ${s + 1}/${NUM_STRISCE} · Trovati ${added}`);
+
+          await new Promise(r => setTimeout(r, 16));
 
           const sx = Math.max(0, s * step - pad);
           const sw = Math.min(img.width - sx, step + pad * 2);
@@ -1318,7 +1428,7 @@
             enhanceForOcr(rotCanvas);
 
             const { data } = await worker.recognize(rotCanvas);
-            const rawLines = (data.lines || []).map(l => l.text.trim()).filter(t => t.length >= 4);
+            const rawLines = (data.lines || []).filter(l => (l.text || '').trim().length >= 4);
             const queries = buildOcrQueries(rawLines);
             if (!bestHint && queries[0]) bestHint = queries[0];
 
