@@ -283,30 +283,135 @@
 
     #waveModal {
       background:
-        radial-gradient(circle at 50% 42%, rgba(var(--glow), 0.16) 0%, rgba(var(--glow), 0.05) 52%, rgba(246, 244, 245, 0.84) 100%);
+        radial-gradient(circle at 50% 44%, rgba(var(--glow), 0.14) 0%, rgba(var(--glow), 0.04) 55%, rgba(246, 244, 245, 0.86) 100%);
       backdrop-filter: blur(36px) saturate(175%);
       -webkit-backdrop-filter: blur(36px) saturate(175%);
     }
     .loader-stage {
       position: relative;
       width: 100%; height: 100%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-      padding: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+      padding: 20px 0;
       overflow: hidden;
     }
-    .ibooks-curl-frame {
+    .carousel-shell {
       position: relative;
-      width: min(470px, 99vw);
-      aspect-ratio: 470 / 360;
+      width: 100%;
+      max-width: 760px;
+      padding: 34px 0 24px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 11%, #000 89%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 11%, #000 89%, transparent 100%);
+    }
+    .carousel-track {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 18px;
+      width: max-content;
+      padding: 12px 0;
+      will-change: transform;
+      animation: carouselDrift var(--carousel-dur, 28s) linear infinite;
     }
-    #ibooksCanvas {
+    @keyframes carouselDrift {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .c-card {
+      position: relative;
+      width: 108px;
+      height: 162px;
+      flex-shrink: 0;
+      padding: 4px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.44);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 10px 24px rgba(var(--glow), 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transform: translateY(var(--y-off, 0px)) rotate(var(--rot, 0deg));
+    }
+    .c-inner {
+      position: relative;
       width: 100%;
       height: 100%;
+      border-radius: 11px;
+      overflow: hidden;
+      background: linear-gradient(155deg, var(--primary), var(--primary-dark));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 8px;
+      text-align: center;
+      color: #fff;
+    }
+    .c-inner img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
-      will-change: transform;
+    }
+    .c-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+    .c-author {
+      font-size: 9.5px;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+    .charm-bookmark {
+      position: absolute;
+      top: -12px;
+      right: 12px;
+      width: 24px;
+      height: 46px;
+      background: var(--bm-color, var(--primary));
+      border: 1.5px solid rgba(255, 255, 255, 0.86);
+      border-radius: 4px 4px 0 0;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+      z-index: 4;
+      transform-origin: top center;
+      animation: charmSway 3.6s ease-in-out infinite;
+    }
+    .charm-bookmark::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+    }
+    @keyframes charmSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50%      { transform: rotate(5deg); }
+    }
+    .charm-pencil {
+      position: absolute;
+      top: var(--p-top, -16px);
+      left: var(--p-left, 10px);
+      width: 48px;
+      height: 17px;
+      color: var(--p-color, var(--primary));
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.16));
+      transform: rotate(var(--p-rot, -18deg));
+      animation: pencilBob 4.2s ease-in-out infinite;
+    }
+    @keyframes pencilBob {
+      0%, 100% { transform: rotate(var(--p-rot, -18deg)) translateY(0); }
+      50%      { transform: rotate(calc(var(--p-rot, -18deg) + 5deg)) translateY(-2px); }
     }
     .loader-hud {
       position: relative;
@@ -418,8 +523,8 @@
 
   <div class="modal" id="waveModal">
     <div class="loader-stage" id="loaderStage">
-      <div class="ibooks-curl-frame">
-        <canvas id="ibooksCanvas" width="940" height="720"></canvas>
+      <div class="carousel-shell">
+        <div class="carousel-track" id="carouselTrack"></div>
       </div>
       <div class="loader-hud">
         <div class="loader-pct" id="wavePct">0%</div>
@@ -444,7 +549,7 @@
           <button type="button" class="swatch" data-c="#2c6e49" style="background:#2c6e49;"></button>
           <button type="button" class="swatch" data-c="#8c5319" style="background:#8c5319;"></button>
         </div>
-        <label class="lbl" for="waveSel">Velocità Curl del caricamento</label>
+        <label class="lbl" for="waveSel">Velocità carosello del caricamento</label>
         <select id="waveSel">
           <option value="8.8">Molto lenta</option>
           <option value="5.8">Lenta</option>
@@ -530,23 +635,8 @@
     const NUM_STRISCE = 8;
     const OVERLAP_RATIO = 0.28;
     const STOPWORDS = new Set(['edizione', 'edizioni', 'nuova', 'volume', 'vol', 'libro', 'romanzo', 'storia', 'mondadori', 'einaudi', 'feltrinelli', 'rizzoli', 'bompiani', 'adelphi', 'garzanti', 'tascabili', 'oscar', 'newton', 'compton', 'laterza', 'mulino', 'sellerio', 'saggiatore', 'bur', 'the', 'and', 'for', 'with', 'di', 'del', 'della', 'dei', 'degli', 'nel', 'nella', 'con', 'per', 'una', 'uno', 'il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'isbn', 'euro', 'eur', 'prezzo']);
-
-    const ORBIT_SPARKLES = [
-      { angle: -2.85, distX: 1.24, distY: 1.12, r: 13.0, phase: 0.0, speed: 1.7, drift: 15 },
-      { angle: -2.35, distX: 1.14, distY: 1.32, r: 9.5,  phase: 0.8, speed: 2.4, drift: 13 },
-      { angle: -1.85, distX: 0.82, distY: 1.38, r: 14.5, phase: 1.5, speed: 1.5, drift: 17 },
-      { angle: -1.32, distX: 0.96, distY: 1.36, r: 10.5, phase: 2.2, speed: 2.1, drift: 14 },
-      { angle: -0.78, distX: 1.22, distY: 1.24, r: 13.5, phase: 2.9, speed: 1.8, drift: 16 },
-      { angle: -0.25, distX: 1.31, distY: 0.88, r: 15.5, phase: 3.6, speed: 1.4, drift: 18 },
-      { angle:  0.28, distX: 1.26, distY: 1.08, r: 10.0, phase: 4.3, speed: 2.3, drift: 13 },
-      { angle:  0.80, distX: 1.16, distY: 1.34, r: 13.5, phase: 5.0, speed: 1.6, drift: 16 },
-      { angle:  1.34, distX: 0.78, distY: 1.39, r: 9.5,  phase: 5.7, speed: 2.5, drift: 14 },
-      { angle:  1.88, distX: 1.04, distY: 1.34, r: 14.0, phase: 6.4, speed: 1.5, drift: 17 },
-      { angle:  2.42, distX: 1.23, distY: 1.16, r: 10.5, phase: 7.1, speed: 2.2, drift: 14 },
-      { angle:  2.95, distX: 1.31, distY: 0.76, r: 13.5, phase: 7.8, speed: 1.8, drift: 16 },
-      { angle: -1.58, distX: 0.25, distY: 1.32, r: 11.5, phase: 8.5, speed: 2.0, drift: 15 },
-      { angle:  1.56, distX: 0.22, distY: 1.31, r: 12.0, phase: 9.2, speed: 1.9, drift: 15 }
-    ];
+    const BOOKMARK_COLORS = ['#b62436', '#1d5b79', '#2c6e49', '#c97a16', '#5e3b9e', '#c85a53'];
+    const PENCIL_COLORS = ['#d97706', '#2563eb', '#db2777', '#0d9488'];
 
     const $ = id => document.getElementById(id);
     const read = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
@@ -566,7 +656,6 @@
 
     let shots = [], stream = null, track = null, torch = false, mode = 'costa', qr = null, timer = null, lastSig = null;
     let cheatBuf = '', cheatRunning = false;
-    let preloadedPages = [], curlRaf = null, curlStart = 0, curlPageIdx = 0;
     const queryCache = new Map();
 
     function hexToRgb(hex) {
@@ -614,283 +703,90 @@
       $('mBarcode').classList.toggle('active', mode === 'qr');
     }
 
-    function buildFlipSources(extraShots = []) {
-      const list = [];
+    function buildCarouselItems(extraShots = []) {
+      const items = [];
       for (const b of books) {
         const u = normUrl(b.copertina);
-        if (u && !list.includes(u)) list.push(u);
+        items.push({ src: u, titolo: b.titolo || 'Libro', autore: b.autore && b.autore !== 'Autore sconosciuto' ? b.autore : '' });
       }
-      for (const s of extraShots) {
-        if (s && !list.includes(s)) list.push(s);
-      }
-      return list;
-    }
-
-    function preloadFlipPages(extraShots = []) {
-      const sources = buildFlipSources(extraShots);
-      const existingBySrc = new Map(preloadedPages.map(p => [p.src, p]));
-      const nextList = [];
-      for (const src of sources) {
-        if (existingBySrc.has(src)) {
-          nextList.push(existingBySrc.get(src));
-          continue;
+      if (!items.length) {
+        for (let i = 0; i < extraShots.length; i++) {
+          if (extraShots[i]) items.push({ src: extraShots[i], titolo: `Scatto ${i + 1}`, autore: '' });
         }
-        const im = new Image();
-        im.crossOrigin = 'anonymous';
-        const entry = { src, img: im, ready: false };
-        im.onload = async () => {
-          try { if (im.decode) await im.decode(); } catch {}
-          if (im.naturalWidth >= 5) entry.ready = true;
-        };
-        im.src = src;
-        nextList.push(entry);
       }
-      preloadedPages = nextList;
+      if (!items.length) {
+        const fallbacks = [
+          { src: '', titolo: 'Il nome della rosa', autore: 'Umberto Eco' },
+          { src: '', titolo: 'Le città invisibili', autore: 'Italo Calvino' },
+          { src: '', titolo: 'Cent’anni di solitudine', autore: 'G. García Márquez' },
+          { src: '', titolo: 'Il piccolo principe', autore: 'A. de Saint-Exupéry' },
+          { src: '', titolo: '1984', autore: 'George Orwell' },
+          { src: '', titolo: 'La coscienza di Zeno', autore: 'Italo Svevo' }
+        ];
+        items.push(...fallbacks);
+      }
+      while (items.length < 8) {
+        items.push(...items.slice(0, Math.min(items.length, 8 - items.length)));
+      }
+      return items.slice(0, 14);
     }
 
-    function drawPlaceholderPage(ctx, x, y, w, h, pageNum) {
-      const g = ctx.createLinearGradient(x, y, x, y + h);
-      g.addColorStop(0, '#fcfaf7');
-      g.addColorStop(1, '#efeae3');
-      ctx.fillStyle = g;
-      ctx.fillRect(x, y, w, h);
+    function createCarouselCard(item, idx) {
+      const card = document.createElement('div');
+      card.className = 'c-card';
+      const yOff = idx % 3 === 0 ? -4 : idx % 3 === 1 ? 4 : 0;
+      const rot = idx % 4 === 1 ? -1.5 : idx % 4 === 3 ? 1.5 : 0;
+      card.style.setProperty('--y-off', `${yOff}px`);
+      card.style.setProperty('--rot', `${rot}deg`);
 
-      ctx.fillStyle = `rgba(${hexToRgb(settings.accent)}, 0.14)`;
-      const margin = w * 0.14;
-      for (let i = 0; i < 9; i++) {
-        const lw = (i === 0 ? 0.55 : i === 8 ? 0.42 : 0.72) * (w - margin * 2);
-        ctx.beginPath();
-        ctx.roundRect(x + margin, y + h * (0.22 + i * 0.065), lw, 5, 3);
-        ctx.fill();
+      const inner = document.createElement('div');
+      inner.className = 'c-inner';
+      inner.innerHTML = `<div class="c-title">${esc(item.titolo)}</div>${item.autore ? `<div class="c-author">${esc(item.autore)}</div>` : ''}`;
+
+      if (item.src) {
+        const img = document.createElement('img');
+        img.alt = item.titolo;
+        img.decoding = 'async';
+        img.onerror = () => img.remove();
+        img.src = item.src;
+        inner.appendChild(img);
       }
-      ctx.fillStyle = `rgba(${hexToRgb(settings.accent)}, 0.35)`;
-      ctx.font = '600 13px Fredoka, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(String(pageNum), x + w * 0.5, y + h * 0.92);
-    }
+      card.appendChild(inner);
 
-    function drawCoverFit(ctx, entry, x, y, w, h, fallbackNum = 1) {
-      if (!entry || !entry.img || !(entry.ready || entry.img.naturalWidth >= 5)) {
-        drawPlaceholderPage(ctx, x, y, w, h, fallbackNum);
-        return;
+      if (idx % 3 === 1) {
+        const bm = document.createElement('div');
+        bm.className = 'charm-bookmark';
+        bm.style.setProperty('--bm-color', BOOKMARK_COLORS[Math.floor(idx / 3) % BOOKMARK_COLORS.length]);
+        card.appendChild(bm);
+      } else if (idx % 9 === 5) {
+        const pencil = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        pencil.setAttribute('viewBox', '0 0 48 16');
+        pencil.setAttribute('class', 'charm-pencil');
+        pencil.style.setProperty('--p-color', PENCIL_COLORS[Math.floor(idx / 9) % PENCIL_COLORS.length]);
+        pencil.style.setProperty('--p-top', idx % 18 === 5 ? '-17px' : '148px');
+        pencil.style.setProperty('--p-left', idx % 18 === 5 ? '10px' : '48px');
+        pencil.style.setProperty('--p-rot', idx % 18 === 5 ? '-22deg' : '19deg');
+        pencil.innerHTML = '<rect x="8" y="4" width="28" height="8" rx="2" fill="currentColor"/><polygon points="36,4 45,8 36,12" fill="currentColor" opacity="0.72"/><rect x="3" y="4" width="4" height="8" rx="1.5" fill="currentColor" opacity="0.45"/>';
+        card.appendChild(pencil);
       }
-      entry.ready = true;
-      const img = entry.img;
-      const ir = img.naturalWidth / img.naturalHeight;
-      const rr = w / h;
-      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
-      if (ir > rr) {
-        sw = img.naturalHeight * rr;
-        sx = (img.naturalWidth - sw) / 2;
-      } else {
-        sh = img.naturalWidth / rr;
-        sy = (img.naturalHeight - sh) / 2;
-      }
-      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
-    }
-
-    function drawStylizedSparkle(ctx, x, y, r, alpha, rot) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-
-      const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.35);
-      halo.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-      halo.addColorStop(0.45, `rgba(${hexToRgb(settings.accent)}, 0.42)`);
-      halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 2.35, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      const inner = r * 0.2;
-      for (let i = 0; i < 8; i++) {
-        const rad = i % 2 === 0 ? r : inner;
-        const ang = (i * Math.PI) / 4;
-        const px = Math.cos(ang) * rad;
-        const py = Math.sin(ang) * rad;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawPerimeterSparkles(ctx, cx, cy, halfW, halfH, now) {
-      const sec = now * 0.001;
-      for (let i = 0; i < ORBIT_SPARKLES.length; i++) {
-        const s = ORBIT_SPARKLES[i];
-        const pulse = 0.5 + 0.5 * Math.sin(sec * s.speed + s.phase);
-        const orbitAngle = s.angle + Math.sin(sec * 1.15 + s.phase) * 0.26;
-        const sx = cx + Math.cos(orbitAngle) * halfW * s.distX + Math.cos(sec * 1.9 + s.phase) * s.drift;
-        const sy = cy + Math.sin(orbitAngle) * halfH * s.distY + Math.sin(sec * 2.2 + s.phase) * s.drift;
-        const radius = s.r * (0.68 + pulse * 0.62);
-        const rot = sec * 0.65 * (i % 2 === 0 ? 1 : -1) + s.phase;
-        drawStylizedSparkle(ctx, sx, sy, radius, 0.45 + pulse * 0.55, rot);
-      }
-    }
-
-    function wildWhipEase(t) {
-      if (t < 0.22) return Math.pow(t / 0.22, 1.8) * 0.14;
-      if (t < 0.68) {
-        const u = (t - 0.22) / 0.46;
-        return 0.14 + (1 - Math.pow(1 - u, 3.2)) * 0.78;
-      }
-      const u = (t - 0.68) / 0.32;
-      return 0.92 + (1 - Math.pow(1 - u, 2)) * 0.08 + Math.sin(u * Math.PI * 2) * 0.025 * (1 - u);
-    }
-
-    function renderCurlFrame(now) {
-      const canvas = $('ibooksCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width, H = canvas.height;
-      const period = Math.max(2000, (Number(settings.waveSpeed) || 5.8) * 850);
-      const elapsed = Math.max(0, now - curlStart);
-      const cycle = Math.floor(elapsed / period);
-      const t = (elapsed % period) / period;
-
-      ctx.clearRect(0, 0, W, H);
-
-      const shakeX = Math.sin(now * 0.021) * Math.sin(t * Math.PI) * 5.5;
-      const shakeY = Math.cos(now * 0.029) * Math.sin(t * Math.PI) * 3.8;
-      const bookTilt = Math.sin(t * Math.PI * 2) * 0.032;
-
-      const cx = W * 0.5 + shakeX, cy = H * 0.52 + shakeY;
-      const bookW = W * 0.66;
-      const bookH = H * 0.56;
-      const bx = cx - bookW * 0.5;
-      const by = cy - bookH * 0.5;
-      const pageW = bookW * 0.5;
-
-      drawPerimeterSparkles(ctx, W * 0.5, H * 0.52, bookW * 0.5, bookH * 0.5, now);
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(bookTilt);
-      ctx.translate(-cx, -cy);
-
-      ctx.save();
-      ctx.shadowColor = `rgba(${hexToRgb(settings.accent)}, 0.28)`;
-      ctx.shadowBlur = 34;
-      ctx.shadowOffsetY = 16;
-      ctx.fillStyle = settings.accent;
-      ctx.beginPath();
-      ctx.roundRect(bx - 12, by - 9, bookW + 24, bookH + 20, 18);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.fillStyle = '#e6dfd7';
-      ctx.beginPath();
-      ctx.roundRect(bx - 5, by - 3, bookW + 10, bookH + 9, 14);
-      ctx.fill();
-
-      const readyPages = preloadedPages.filter(p => p.ready || p.img.naturalWidth >= 5);
-      const getEntry = offset => readyPages.length ? readyPages[(curlPageIdx + cycle * 2 + offset) % readyPages.length] : null;
-
-      const leftCurrent = getEntry(0);
-      const rightCurrent = getEntry(1);
-      const leftNext = getEntry(2);
-      const rightNext = getEntry(3);
-
-      const ease = wildWhipEase(t);
-      const lift = Math.sin(Math.min(1, ease) * Math.PI);
-      const topFoldX = bx + bookW - Math.min(1.08, ease * 1.16) * bookW;
-      const botFoldX = bx + bookW - Math.max(0, ease * 0.88 - 0.04) * bookW;
-      const midFlutter = Math.sin(t * Math.PI * 5) * 18 * lift;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(bx, by, bookW, bookH, 11);
-      ctx.clip();
-
-      drawCoverFit(ctx, leftCurrent, bx, by, pageW, bookH, cycle * 2 + 1);
-      drawCoverFit(ctx, rightNext, cx, by, pageW, bookH, cycle * 2 + 4);
-
-      const spineGrad = ctx.createLinearGradient(cx - 26, by, cx + 26, by);
-      spineGrad.addColorStop(0, 'rgba(0,0,0,0)');
-      spineGrad.addColorStop(0.46, 'rgba(0,0,0,0.18)');
-      spineGrad.addColorStop(0.5, 'rgba(0,0,0,0.30)');
-      spineGrad.addColorStop(0.54, 'rgba(255,255,255,0.24)');
-      spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = spineGrad;
-      ctx.fillRect(cx - 26, by, 52, bookH);
-
-      const edgeMidX = (topFoldX + botFoldX) * 0.5 + midFlutter;
-      if (Math.max(topFoldX, botFoldX, edgeMidX) > cx) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(cx, by);
-        ctx.lineTo(topFoldX, by);
-        ctx.bezierCurveTo(
-          edgeMidX + lift * 38, by + bookH * 0.32,
-          edgeMidX - lift * 26, by + bookH * 0.72,
-          botFoldX, by + bookH
-        );
-        ctx.lineTo(cx, by + bookH);
-        ctx.closePath();
-        ctx.clip();
-        drawCoverFit(ctx, rightCurrent, cx, by, pageW, bookH, cycle * 2 + 2);
-        ctx.restore();
-      }
-
-      if (lift > 0.02) {
-        const snapW = Math.max(18, lift * pageW * 1.05);
-        const snapLeft = edgeMidX - snapW * 0.72;
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(topFoldX, by);
-        ctx.bezierCurveTo(
-          snapLeft - lift * 46, by + bookH * 0.28,
-          snapLeft + lift * 34, by + bookH * 0.68,
-          botFoldX, by + bookH
-        );
-        ctx.lineTo(botFoldX + snapW * 0.45, by + bookH);
-        ctx.quadraticCurveTo(edgeMidX + lift * 24, cy, topFoldX + snapW * 0.35, by);
-        ctx.closePath();
-        ctx.clip();
-
-        drawCoverFit(ctx, leftNext, Math.max(bx, snapLeft), by, snapW + 30, bookH, cycle * 2 + 3);
-
-        const whipSheen = ctx.createLinearGradient(snapLeft, by, edgeMidX + 20, by);
-        whipSheen.addColorStop(0, 'rgba(255,255,255,0.52)');
-        whipSheen.addColorStop(0.55, 'rgba(255,255,255,0.12)');
-        whipSheen.addColorStop(1, 'rgba(0,0,0,0.28)');
-        ctx.fillStyle = whipSheen;
-        ctx.fillRect(bx, by, bookW, bookH);
-        ctx.restore();
-      }
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(bx, by, bookW, bookH, 11);
-      ctx.stroke();
-
-      ctx.restore();
-      ctx.restore();
-
-      curlRaf = requestAnimationFrame(renderCurlFrame);
+      return card;
     }
 
     function startBookFlipper(extraShots = []) {
-      stopBookFlipper();
-      preloadFlipPages(extraShots);
-      curlStart = performance.now();
-      curlPageIdx = 0;
-      curlRaf = requestAnimationFrame(renderCurlFrame);
+      const track = $('carouselTrack');
+      if (!track) return;
+      const base = buildCarouselItems(extraShots);
+      const speedFactor = (Number(settings.waveSpeed) || 5.8) / 5.8;
+      const dur = Math.max(16, Math.round(base.length * 3.6 * speedFactor));
+      track.style.setProperty('--carousel-dur', `${dur}s`);
+      track.innerHTML = '';
+      const doubled = [...base, ...base];
+      doubled.forEach((item, idx) => track.appendChild(createCarouselCard(item, idx)));
     }
 
     function stopBookFlipper() {
-      if (curlRaf) { cancelAnimationFrame(curlRaf); curlRaf = null; }
+      const track = $('carouselTrack');
+      if (track) track.innerHTML = '';
     }
 
     function setLoaderProgress(pct, sub) {
@@ -908,7 +804,6 @@
       $('waveModal').classList.add('active');
       startBookFlipper(shots);
       const start = performance.now();
-      curlStart = start;
 
       const tick = now => {
         const elapsed = now - start;
@@ -1378,7 +1273,7 @@
       if (!shots.length) return;
       const queue = [...shots]; shots = [];
       updateShotBar();
-      setLoaderProgress(0, `Pre-caricamento pagine (${queue.length} foto)…`);
+      setLoaderProgress(0, `Analisi di ${queue.length} foto…`);
       $('waveModal').classList.add('active');
       startBookFlipper(queue);
 
@@ -1445,7 +1340,7 @@
               books.unshift(hit);
               added++;
               saveAll();
-              preloadFlipPages(queue);
+              startBookFlipper(queue);
             }
           } else if (bestHint && bestHint.length >= 6 && !review.some(r => normText(r.suggerimento) === normText(bestHint))) {
             const thumb = document.createElement('canvas');
